@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="id" data-lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zenoir Guard: blokir panggilan spam tanpa internet</title>
+<meta name="description" content="Zenoir Guard memblokir panggilan spam di Android berdasarkan prefix, nomor persis, atau semua non-kontak. Sepenuhnya offline, tanpa izin internet.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231565d8'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V9z' fill='%23fff'/%3E%3Cpath d='M12.2 16l2.6 2.6 5-5' stroke='%231565d8' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f7f9fd; --surface: #ffffff; --text: #0f1b2d; --muted: #4d5b70; --line: #e1e7f0;
+    --accent: #1565d8; --accent-2: #3b82f6; --accent-text: #ffffff; --soft: #dce8ff;
+    --red: #d93025; --red-soft: #fde7e5; --amber: #b26a00; --amber-soft: #fff1d6; --green: #1e8e3e; --green-soft: #ddf3e4;
+    --phone: #0b1220;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220; --surface: #111a2c; --text: #e8eef8; --muted: #9aa8bd; --line: #1e2a40;
+      --accent: #8ab4ff; --accent-2: #5b9bff; --accent-text: #0b1220; --soft: #12346e;
+      --red: #ff8a80; --red-soft: #3a1f22; --amber: #fdd663; --amber-soft: #3a3020; --green: #7bd88f; --green-soft: #173a25;
+      --phone: #000;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6;
+    font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  html[data-lang="id"] [lang="en"], html[data-lang="en"] [lang="id"] { display: none !important; }
+  a { color: var(--accent); }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { border-bottom: 1px solid var(--line); background: var(--surface); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 3.5rem; gap: 1rem; }
+  .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--text); text-decoration: none; }
+  .brand svg { width: 1.7rem; height: 1.7rem; }
+  nav { display: flex; align-items: center; gap: 1.25rem; font-size: .95rem; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--text); }
+  .lang { display: flex; }
+  .lang button { font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 1px solid var(--line);
+    padding: .15rem .6rem; cursor: pointer; }
+  .lang button:first-child { border-radius: 99px 0 0 99px; }
+  .lang button:last-child { border-radius: 0 99px 99px 0; border-left: 0; }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+  .hero { padding-block: 3.5rem 3rem; display: grid; grid-template-columns: 1.15fr .85fr; gap: 3rem; align-items: center; }
+  h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.15; margin: 0 0 1rem; letter-spacing: -.02em; }
+  .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 1.75rem; max-width: 32rem; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.25rem; }
+  .btn { display: inline-flex; align-items: center; gap: .55rem; background: var(--accent); color: var(--accent-text); font-weight: 600;
+    text-decoration: none; padding: .8rem 1.4rem; border-radius: 99px; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn svg { width: 1.2rem; height: 1.2rem; }
+  .meta { font-size: .9rem; color: var(--muted); }
+  .badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; padding: 0; list-style: none; }
+  .badges li { font-size: .85rem; padding: .25rem .75rem; border-radius: 99px; background: var(--soft); color: var(--text); }
+
+  /* Mockup HP (ilustrasi, bukan tangkapan layar) */
+  .phone { width: 100%; max-width: 19rem; margin-inline: auto; aspect-ratio: 9 / 18.5; background: var(--phone);
+    border-radius: 2.4rem; padding: .7rem; box-shadow: 0 30px 70px rgba(15, 40, 90, .28); }
+  .screen { height: 100%; border-radius: 1.8rem; background: var(--bg); padding: 1.3rem .9rem; display: flex; flex-direction: column; gap: .6rem;
+    overflow: hidden; font-size: .78rem; }
+  .screen h4 { margin: 0; font-size: 1.15rem; }
+  .screen .s-sub { color: var(--muted); margin-top: -.45rem; font-size: .72rem; }
+  .s-hero { border-radius: 1rem; padding: .9rem; color: #fff; display: flex; gap: .7rem; align-items: center;
+    background: linear-gradient(135deg, #1565d8, #3b82f6); }
+  .s-hero svg { width: 2.2rem; height: 2.2rem; flex: none; }
+  .s-hero b { display: block; font-size: .95rem; }
+  .s-hero span { opacity: .9; font-size: .7rem; }
+  .s-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .s-tile { background: var(--surface); border-radius: .9rem; padding: .6rem .7rem; }
+  .s-tile b { display: block; font-size: 1.3rem; color: var(--accent); line-height: 1.2; }
+  .s-tile span { color: var(--muted); font-size: .7rem; }
+  .s-row { background: var(--surface); border-radius: .9rem; padding: .55rem .7rem; display: flex; align-items: center; gap: .6rem; }
+  .s-ic { width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--soft); display: grid; place-items: center; color: var(--accent);
+    font-weight: 700; flex: none; }
+  .s-row > div:not(.s-ic) { flex: 1; min-width: 0; }
+  .s-row b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-row b { display: block; font-size: .8rem; }
+  .s-row small { color: var(--muted); font-size: .66rem; }
+  .chip { font-size: .62rem; padding: .1rem .5rem; border-radius: 99px; font-weight: 600; }
+  .chip.r { background: var(--red-soft); color: var(--red); }
+  .chip.a { background: var(--amber-soft); color: var(--amber); }
+  .chip.g { background: var(--green-soft); color: var(--green); }
+
+  section { padding: 3rem 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.6rem; margin: 0 0 .5rem; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 2rem; max-width: 42rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; }
+  .card h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  ol.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; counter-reset: s; }
+  ol.steps li { counter-increment: s; display: flex; gap: 1rem; align-items: flex-start; }
+  ol.steps li::before { content: counter(s); flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--soft);
+    color: var(--accent); font-weight: 700; display: grid; place-items: center; }
+  ol.steps strong { display: block; }
+  ol.steps span { color: var(--muted); }
+  code { font-size: .85em; background: var(--surface); border: 1px solid var(--line); border-radius: .3rem; padding: .05rem .35rem;
+    word-break: break-all; }
+  .note { border-left: 3px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 .8rem .8rem 0; color: var(--muted); }
+  footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; padding-top: 2.5rem; gap: 2.5rem; }
+    nav .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1565d8"/><path d="M16 6l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V9z" fill="#fff"/><path d="M12.2 16l2.6 2.6 5-5" stroke="#1565d8" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Zenoir
+    </a>
+    <nav>
+      <a class="hide-sm" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a>
+      <a class="hide-sm" href="#pasang"><span lang="id">Cara pasang</span><span lang="en">Install</span></a>
+      <a class="hide-sm" href="#update"><span lang="id">Pembaruan</span><span lang="en">Updates</span></a>
+      <a class="hide-sm" href="#privasi"><span lang="id">Privasi</span><span lang="en">Privacy</span></a>
+      <div class="lang" role="group" aria-label="Bahasa / Language">
+        <button type="button" data-set-lang="id" aria-pressed="true">ID</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>
+        <span lang="id">Blokir panggilan spam, tanpa internet.</span>
+        <span lang="en">Block spam calls, no internet needed.</span>
+      </h1>
+      <p class="lead">
+        <span lang="id">Zenoir Guard menyaring panggilan masuk di Android berdasarkan aturan Anda sendiri: prefix, nomor persis, atau semua nomor di luar kontak. Semua keputusan diambil di HP, dalam hitungan milidetik.</span>
+        <span lang="en">Zenoir Guard screens incoming calls on Android using your own rules: prefixes, exact numbers, or everyone outside your contacts. Every decision is made on the phone, in milliseconds.</span>
+      </p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/fatestudio-id/zenoir/releases/latest/download/ZenoirGuard.apk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg>
+          <span lang="id">Unduh APK</span><span lang="en">Download APK</span>
+        </a>
+        <span class="meta">
+          <span lang="id">Android 10 atau lebih baru · gratis, Premium opsional · <a href="https://github.com/fatestudio-id/zenoir/releases">semua rilis</a></span>
+          <span lang="en">Android 10 or newer · free, Premium optional · <a href="https://github.com/fatestudio-id/zenoir/releases">all releases</a></span>
+        </span>
+      </div>
+      <ul class="badges">
+        <li><span lang="id">Tanpa izin internet</span><span lang="en">No internet permission</span></li>
+        <li><span lang="id">Tanpa iklan &amp; pelacak</span><span lang="en">No ads or trackers</span></li>
+        <li><span lang="id">Teruji di HyperOS</span><span lang="en">Tested on HyperOS</span></li>
+      </ul>
+    </div>
+
+    <div class="phone" role="img" aria-label="Ilustrasi layar Beranda Zenoir Guard / Illustration of the Zenoir Guard home screen">
+      <div class="screen" aria-hidden="true">
+        <h4>Zenoir Guard</h4>
+        <div class="s-sub"><span lang="id">Penyaring panggilan</span><span lang="en">Call screening</span></div>
+        <div class="s-hero">
+          <svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2l8 3v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V5z"/></svg>
+          <div><b><span lang="id">Perlindungan aktif</span><span lang="en">Protection on</span></b>
+          <span><span lang="id">Panggilan disaring sesuai aturan</span><span lang="en">Calls screened by your rules</span></span></div>
+        </div>
+        <div class="s-tiles">
+          <div class="s-tile"><b>12</b><span lang="id">Aturan</span><span lang="en">Rules</span></div>
+          <div class="s-tile"><b>5</b><span lang="id">Diblokir hari ini</span><span lang="en">Blocked today</span></div>
+        </div>
+        <div class="s-row"><div class="s-ic">#</div><div><b>0812 3456…</b><small>Prefix · Spam</small></div><span class="chip r"><span lang="id">Tolak</span><span lang="en">Reject</span></span></div>
+        <div class="s-row"><div class="s-ic">#</div><div><b>021 5000…</b><small>Prefix · Telemarketing</small></div><span class="chip a"><span lang="id">Bisukan</span><span lang="en">Silence</span></span></div>
+        <div class="s-row"><div class="s-ic">✓</div><div><b>0811 2222 3333</b><small>Whitelist · Kantor</small></div><span class="chip g">Whitelist</span></div>
+        <div class="s-row"><div class="s-ic">☎</div><div><b>0857 1111 2222</b><small><span lang="id">Nomor persis</span><span lang="en">Exact number</span></small></div><span class="chip r"><span lang="id">Tolak</span><span lang="en">Reject</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="fitur">
+    <h2><span lang="id">Fitur</span><span lang="en">Features</span></h2>
+    <p class="sub">
+      <span lang="id">Dibuat untuk satu masalah: nomor spam yang terus berganti tapi berawalan sama.</span>
+      <span lang="en">Built for one problem: spam numbers that keep changing but share the same prefix.</span>
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3><span lang="id">Blokir per prefix</span><span lang="en">Block by prefix</span></h3>
+        <p><span lang="id">Satu aturan seperti <code>0812345</code> menangkap seluruh rentang nomor. Aplikasi menunjukkan perkiraan cakupan dan meminta konfirmasi untuk prefix yang terlalu pendek.</span>
+        <span lang="en">One rule such as <code>0812345</code> catches a whole number range. The app shows the estimated coverage and asks for confirmation on prefixes that are too short.</span></p>
+      </div>
+      <div class="card">
+        <h3><span lang="id">Tolak atau bisukan</span><span lang="en">Reject or silence</span></h3>
+        <p><span lang="id">Setiap aturan punya aksi sendiri: tolak panggilan, atau biarkan tanpa dering. Panggilan tetap tercatat di riwayat.</span>
+        <span lang="en">Each rule has its own action: reject the call, or let it through without ringing. Calls still appear in your call history.</span></p>
+      </div>
+      <div class="card">
+        <h3><span lang="id">Kontak tetap aman</span><span lang="en">Contacts stay safe</span></h3>
+        <p><span lang="id">Nomor di kontak dan whitelist tidak terkena aturan prefix. Mode opsional: blokir semua nomor di luar kontak.</span>
+        <span lang="en">Numbers in your contacts and whitelist are never caught by prefix rules. Optional mode: block everyone outside your contacts.</span></p>
+      </div>
+      <div class="card">
+        <h3><span lang="id">Blokir dari kontak</span><span lang="en">Block from contacts</span></h3>
+        <p><span lang="id">Pilih kontak untuk memblokir semua nomornya sekaligus. Tombol Sync kontak menambahkan nomor baru orang tersebut.</span>
+        <span lang="en">Pick a contact to block all of their numbers at once. Sync contacts adds that person's new numbers later.</span></p>
+      </div>
+      <div class="card">
+        <h3><span lang="id">Log &amp; statistik</span><span lang="en">Log &amp; statistics</span></h3>
+        <p><span lang="id">Lihat setiap keputusan beserta alasannya, blokir prefix langsung dari log, dan pantau jumlah blokir 7 hari terakhir.</span>
+        <span lang="en">See every decision and why it was made, block a prefix straight from the log, and track blocks over the last 7 days.</span></p>
+      </div>
+      <div class="card">
+        <h3><span lang="id">Impor &amp; ekspor CSV</span><span lang="en">CSV import &amp; export</span></h3>
+        <p><span lang="id">Cadangkan aturan atau pindahkan ke HP lain lewat file CSV. Impor menampilkan pratinjau sebelum menyimpan.</span>
+        <span lang="en">Back up your rules or move them to another phone with a CSV file. Import shows a preview before saving.</span></p>
+      </div>
+      <div class="card">
+        <h3><span lang="id">Deteksi spam otomatis</span><span lang="en">Automatic spam detection</span></h3>
+        <p><span lang="id">Mengenali nomor asing yang menelepon berulang dan kelompok nomor spam berawalan sama. Pilih mode sarankan (Anda yang menyetujui) atau otomatis; aturan otomatis bisa dibatalkan.</span>
+        <span lang="en">Spots unknown numbers that call repeatedly and groups of spam numbers sharing a prefix. Choose suggest mode (you approve) or automatic; automatic rules can be undone.</span></p>
+      </div>
+      <div class="card">
+        <h3>Premium</h3>
+        <p><span lang="id">Panggilan yang ditolak tidak memunculkan notifikasi panggilan tak terjawab, dan bisa disembunyikan dari riwayat telepon. HP tetap tenang. Pembayaran Premium online segera hadir.</span>
+        <span lang="en">Rejected calls leave no missed-call notification and can be hidden from your call history. Your phone stays calm. Online Premium payment is coming soon.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pasang">
+    <h2><span lang="id">Cara pasang</span><span lang="en">How to install</span></h2>
+    <p class="sub">
+      <span lang="id">Zenoir Guard tidak ada di Play Store. Pasang langsung dari file APK di halaman ini.</span>
+      <span lang="en">Zenoir Guard is not on the Play Store. Install it directly from the APK on this page.</span>
+    </p>
+    <ol class="steps">
+      <li><div><strong><span lang="id">Unduh APK</span><span lang="en">Download the APK</span></strong>
+        <span><span lang="id">Buka halaman ini di HP, lalu ketuk <b>Unduh APK</b>.</span><span lang="en">Open this page on your phone and tap <b>Download APK</b>.</span></span></div></li>
+      <li><div><strong><span lang="id">Izinkan pemasangan</span><span lang="en">Allow the install</span></strong>
+        <span><span lang="id">Buka file yang diunduh. Jika diminta, izinkan browser atau pengelola file untuk memasang aplikasi dari sumber ini.</span>
+        <span lang="en">Open the downloaded file. If asked, allow your browser or file manager to install apps from this source.</span></span></div></li>
+      <li><div><strong><span lang="id">Jadikan aplikasi penyaring panggilan</span><span lang="en">Make it your call screening app</span></strong>
+        <span><span lang="id">Buka Zenoir Guard, ketuk <b>Aktifkan</b> di Beranda, lalu pilih Zenoir Guard sebagai aplikasi ID penelepon &amp; spam. Izinkan juga akses kontak.</span>
+        <span lang="en">Open Zenoir Guard, tap <b>Activate</b> on the Home screen, and choose Zenoir Guard as your caller ID &amp; spam app. Allow contacts access too.</span></span></div></li>
+      <li><div><strong><span lang="id">Khusus Xiaomi / HyperOS</span><span lang="en">Xiaomi / HyperOS only</span></strong>
+        <span><span lang="id">Ikuti <b>Panduan penyiapan HyperOS</b> di Beranda: aktifkan Autostart dan atur penghemat baterai ke Tanpa batasan agar penyaringan tetap jalan setelah restart.</span>
+        <span lang="en">Follow the <b>HyperOS setup guide</b> on the Home screen: enable Autostart and set battery saver to No restrictions so screening keeps working after a restart.</span></span></div></li>
+      <li><div><strong><span lang="id">Tambahkan aturan</span><span lang="en">Add rules</span></strong>
+        <span><span lang="id">Di tab Aturan, tambah prefix atau nomor, atau pilih langsung dari kontak. Untuk pembaruan otomatis, lihat bagian di bawah.</span>
+        <span lang="en">In the Rules tab, add a prefix or number, or pick from contacts. For automatic updates, see the section below.</span></span></div></li>
+    </ol>
+  </section>
+
+  <section id="update">
+    <h2><span lang="id">Pembaruan otomatis</span><span lang="en">Automatic updates</span></h2>
+    <p class="sub">
+      <span lang="id">Karena tidak lewat Play Store, gunakan <a href="https://obtainium.imranr.dev/">Obtainium</a>, aplikasi gratis dan open source yang memantau rilis di GitHub dan memasang pembaruan untuk Anda. Zenoir Guard sendiri tetap tanpa izin internet.</span>
+      <span lang="en">Since it is not on the Play Store, use <a href="https://obtainium.imranr.dev/">Obtainium</a>, a free, open-source app that watches GitHub releases and installs updates for you. Zenoir Guard itself still has no internet permission.</span>
+    </p>
+    <ol class="steps">
+      <li><div><strong><span lang="id">Pasang Obtainium</span><span lang="en">Install Obtainium</span></strong>
+        <span><span lang="id">Buka <a href="https://obtainium.imranr.dev/">obtainium.imranr.dev</a> di HP, unduh APK-nya, lalu pasang.</span>
+        <span lang="en">Open <a href="https://obtainium.imranr.dev/">obtainium.imranr.dev</a> on your phone, download the APK and install it.</span></span></div></li>
+      <li><div><strong><span lang="id">Tambahkan Zenoir Guard</span><span lang="en">Add Zenoir Guard</span></strong>
+        <span><span lang="id">Di HP, ketuk <a href="obtainium://add/https://github.com/fatestudio-id/zenoir">tambahkan ke Obtainium</a>. Atau buka Obtainium → <b>Tambah aplikasi</b>, tempel URL <code>https://github.com/fatestudio-id/zenoir</code>, lalu ketuk <b>Tambah</b>.</span>
+        <span lang="en">On your phone, tap <a href="obtainium://add/https://github.com/fatestudio-id/zenoir">add to Obtainium</a>. Or open Obtainium → <b>Add app</b>, paste <code>https://github.com/fatestudio-id/zenoir</code> and tap <b>Add</b>.</span></span></div></li>
+      <li><div><strong><span lang="id">Pasang lewat Obtainium</span><span lang="en">Install through Obtainium</span></strong>
+        <span><span lang="id">Ketuk <b>Pasang</b> di Obtainium. Jika Zenoir Guard sudah terpasang dari situs ini, Obtainium akan mengenalinya dan cukup memantau versi berikutnya.</span>
+        <span lang="en">Tap <b>Install</b> in Obtainium. If Zenoir Guard is already installed from this site, Obtainium recognises it and just watches for the next version.</span></span></div></li>
+      <li><div><strong><span lang="id">Aturan Anda tetap aman</span><span lang="en">Your rules are kept</span></strong>
+        <span><span lang="id">Pembaruan dipasang di atas versi lama, jadi aturan, log, dan setelan tidak hilang. Jangan hapus aplikasinya sebelum memperbarui; ekspor CSV sesekali sebagai cadangan.</span>
+        <span lang="en">Updates install over the old version, so rules, log and settings are kept. Don't uninstall before updating; export a CSV now and then as a backup.</span></span></div></li>
+    </ol>
+  </section>
+
+  <section id="privasi">
+    <h2><span lang="id">Privasi</span><span lang="en">Privacy</span></h2>
+    <p class="sub">
+      <span lang="id">Zenoir Guard tidak meminta izin internet, jadi secara teknis tidak bisa mengirim data ke mana pun. Aturan, log panggilan, dan akses kontak tetap di HP Anda.</span>
+      <span lang="en">Zenoir Guard does not request the internet permission, so it technically cannot send data anywhere. Rules, call log and contacts access stay on your phone.</span>
+    </p>
+    <p class="note">
+      <span lang="id">Untuk memastikan APK asli, sidik jari sertifikat penandatangan (SHA-256) adalah:</span>
+      <span lang="en">To verify the APK is genuine, the signing certificate fingerprint (SHA-256) is:</span>
+      <br><code>F2:39:3B:1E:02:DE:6E:11:B1:AB:5D:79:1C:08:1A:62:10:00:62:82:D5:2B:5D:FA:52:7D:07:2D:15:D7:5C:7A</code>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Zenoir Guard by Fate Studio · <a href="https://github.com/fatestudio-id/zenoir/releases">Releases</a>
+    · <span lang="id">Ilustrasi layar di atas bukan tangkapan layar asli; nomor di dalamnya fiktif.</span><span lang="en">The screen above is an illustration; the numbers in it are fictional.</span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var buttons = document.querySelectorAll('[data-set-lang]');
+    function set(lang) {
+      root.setAttribute('data-lang', lang);
+      root.setAttribute('lang', lang);
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)); });
+      try { localStorage.setItem('zenoir-lang', lang); } catch (e) {}
+    }
+    buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.setLang); }); });
+    var saved = null;
+    try { saved = localStorage.getItem('zenoir-lang'); } catch (e) {}
+    set(saved || ((navigator.language || 'id').toLowerCase().indexOf('id') === 0 ? 'id' : 'en'));
+  })();
+</script>
+</body>
+</html>
