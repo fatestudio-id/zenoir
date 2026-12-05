@@ -47,13 +47,37 @@
   h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.15; margin: 0 0 1rem; letter-spacing: -.02em; }
   .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 1.75rem; max-width: 32rem; }
   .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.25rem; }
-  .btn { display: inline-flex; align-items: center; gap: .55rem; background: var(--accent); color: var(--accent-text); font-weight: 600;
-    text-decoration: none; padding: .8rem 1.4rem; border-radius: 99px; }
-  .btn:hover { filter: brightness(1.08); }
+  .btn { display: inline-flex; align-items: center; gap: .55rem; background: linear-gradient(135deg, #dfe8ff, #fbe9f1); color: #000000; font-weight: 600;
+    text-decoration: none; padding: .8rem 1.4rem; border-radius: 99px; border: 1px solid rgba(0, 0, 0, .08); }
+  .btn:hover { filter: brightness(1.04) saturate(1.15); }
   .btn svg { width: 1.2rem; height: 1.2rem; }
   .meta { font-size: .9rem; color: var(--muted); }
   .badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; padding: 0; list-style: none; }
   .badges li { font-size: .85rem; padding: .25rem .75rem; border-radius: 99px; background: var(--soft); color: var(--text); }
+
+  /* Tema contoh tampilan (hanya mockup HP + header, bukan seluruh web) */
+  html[data-demo="light"] .phone {
+    --bg: #ffffff; --surface: #f5f5f5; --text: #000000; --muted: #737373; --soft: #ececec; --accent: #00bb77;
+    --red: #ed4956; --red-soft: #fdecee; --amber: #b26a00; --amber-soft: #fff1d6; --green: #1e8e3e; --green-soft: #e6f4ea;
+    --phone: #e9e9ee; --hero-a: #262626; --hero-b: #000000; color: var(--text);
+  }
+  html[data-demo="dark"] .phone {
+    --bg: #000000; --surface: #121212; --text: #f3f5f7; --muted: #8a8a8a; --soft: #1e1e1e; --accent: #00bb77;
+    --red: #ff3040; --red-soft: #2a1013; --amber: #fdd663; --amber-soft: #2a2414; --green: #7bd88f; --green-soft: #12261a;
+    --phone: #1e1e1e; --hero-a: #2a2a2a; --hero-b: #181818; color: var(--text);
+  }
+  html[data-demo="light"] header { background: linear-gradient(135deg, #dfe8ff, #fbe9f1); border-bottom-color: rgba(0, 0, 0, .08); }
+  html[data-demo="light"] header .brand { color: #000000; }
+  html[data-demo="light"] header nav a { color: #333333; }
+  html[data-demo="light"] header nav a:hover { color: #000000; }
+  html[data-demo="light"] header .lang button { color: #333333; border-color: rgba(0, 0, 0, .25); }
+  html[data-demo="light"] header .lang button[aria-pressed="true"] { background: #000000; color: #ffffff; border-color: #000000; }
+  .demo { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .demo-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: .2rem; gap: .2rem; }
+  .demo-toggle button { font: inherit; font-size: .85rem; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem;
+    padding: .3rem .9rem; border: 0; border-radius: 99px; background: none; color: var(--muted); cursor: pointer; }
+  .demo-toggle button svg { width: 1rem; height: 1rem; }
+  .demo-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 
   /* Mockup HP (ilustrasi, bukan tangkapan layar) */
   .phone { width: 100%; max-width: 19rem; margin-inline: auto; aspect-ratio: 9 / 18.5; background: var(--phone);
@@ -110,7 +134,7 @@
 <header>
   <div class="wrap">
     <a class="brand" href="#">
-      <img src="icon.svg" alt="" width="28" height="28">
+      <img id="brand-icon" src="icon.svg" alt="" width="28" height="28">
       Zenoir Guard
     </a>
     <nav>
@@ -154,6 +178,17 @@
       </ul>
     </div>
 
+    <div class="demo">
+    <div class="demo-toggle" role="group" aria-label="Tema contoh tampilan / Preview theme">
+      <button type="button" data-set-demo="dark" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.7 14.6A8.5 8.5 0 0 1 9.4 3.3a.7.7 0 0 0-.9-.9A10 10 0 1 0 21.6 15.5a.7.7 0 0 0-.9-.9z"/></svg>
+        <span lang="id">Gelap</span><span lang="en">Dark</span>
+      </button>
+      <button type="button" data-set-demo="light" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+        <span lang="id">Terang</span><span lang="en">Light</span>
+      </button>
+    </div>
     <div class="phone" role="img" aria-label="Ilustrasi layar Beranda Zenoir Guard / Illustration of the Zenoir Guard home screen">
       <div class="screen" aria-hidden="true">
         <h4>Zenoir Guard</h4>
@@ -172,6 +207,7 @@
         <div class="s-row"><div class="s-ic">✓</div><div><b>0811 2222 3333</b><small>Whitelist · Kantor</small></div><span class="chip g">Whitelist</span></div>
         <div class="s-row"><div class="s-ic">☎</div><div><b>0857 1111 2222</b><small><span lang="id">Nomor persis</span><span lang="en">Exact number</span></small></div><span class="chip r"><span lang="id">Tolak</span><span lang="en">Reject</span></span></div>
       </div>
+    </div>
     </div>
   </div>
 
@@ -306,6 +342,23 @@
     var saved = null;
     try { saved = localStorage.getItem('zenoir-lang'); } catch (e) {}
     set(saved || ((navigator.language || 'id').toLowerCase().indexOf('id') === 0 ? 'id' : 'en'));
+  })();
+  (function () {
+    // Tema contoh tampilan: hanya mockup HP dan header, tema web tetap mengikuti sistem.
+    var root = document.documentElement;
+    var icon = document.getElementById('brand-icon');
+    var buttons = document.querySelectorAll('[data-set-demo]');
+    function set(mode) {
+      root.setAttribute('data-demo', mode);
+      icon.setAttribute('src', mode === 'light' ? 'glyph-black.svg' : 'icon.svg');
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setDemo === mode)); });
+      try { localStorage.setItem('zenoir-demo', mode); } catch (e) {}
+    }
+    buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.setDemo); }); });
+    var saved = null;
+    try { saved = localStorage.getItem('zenoir-demo'); } catch (e) {}
+    var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    set(saved === 'light' || saved === 'dark' ? saved : (sysDark ? 'dark' : 'light'));
   })();
 </script>
 </body>
