@@ -107,6 +107,43 @@
   .chip.a { background: var(--amber-soft); color: var(--amber); }
   .chip.g { background: var(--green-soft); color: var(--green); }
 
+  /* Mockup Z-Message */
+  .split { display: grid; grid-template-columns: .85fr 1.15fr; gap: 3rem; align-items: center; }
+  .m-chips { display: flex; gap: .3rem; flex-wrap: nowrap; }
+  .m-chip { font-size: .62rem; padding: .2rem .5rem; border-radius: 99px; border: 1px solid var(--soft); color: var(--muted);
+    display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap; }
+  .m-chip.on { background: #00bb77; border-color: #00bb77; color: #000; font-weight: 600; }
+  .m-n { min-width: .95rem; height: .95rem; border-radius: 99px; background: #00bb77; color: #000; font-size: .55rem; font-weight: 700;
+    display: inline-grid; place-items: center; padding: 0 .2rem; }
+  .m-chip.on .m-n { background: #000; color: #00bb77; }
+  .m-row { display: flex; gap: .55rem; align-items: center; padding: .35rem .1rem; }
+  .m-av { width: 2rem; height: 2rem; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-weight: 700;
+    color: var(--text); flex: none; font-size: .75rem; }
+  .m-body { flex: 1; min-width: 0; }
+  .m-top { display: flex; justify-content: space-between; gap: .4rem; }
+  .m-top b { font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-top time { font-size: .62rem; color: var(--muted); flex: none; }
+  .m-body small { display: block; color: var(--muted); font-size: .68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-row.unread .m-body small { color: var(--text); font-weight: 600; }
+  .m-bubble { position: relative; flex: none; min-width: 1.35rem; height: 1.1rem; border-radius: .5rem; background: #00bb77; color: #000;
+    font-size: .6rem; font-weight: 700; display: grid; place-items: center; padding: 0 .25rem; margin-bottom: .2rem; }
+  .m-bubble::after { content: ""; position: absolute; left: .1rem; bottom: -.25rem; border-left: .35rem solid #00bb77; border-bottom: .3rem solid transparent; }
+  .m-warn { border: 1px solid var(--red); background: var(--red-soft); color: var(--red); border-radius: .8rem; padding: .5rem .6rem; font-size: .66rem; }
+  .m-warn b { display: block; font-size: .72rem; }
+  .m-fab { align-self: flex-end; margin-top: auto; width: 2.6rem; height: 2.6rem; border-radius: .9rem; background: #00bb77; color: #000;
+    display: grid; place-items: center; }
+  .m-fab svg { width: 1.2rem; height: 1.2rem; }
+
+  /* Tabel Gratis vs Premium */
+  .tiers { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .tiers th, .tiers td { padding: .75rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .tiers th:not(:first-child), .tiers td:not(:first-child) { text-align: center; width: 7rem; }
+  .tiers thead th { font-size: .85rem; color: var(--muted); font-weight: 600; }
+  .tiers tbody th { font-weight: 400; }
+  .tiers .grp th { padding-top: 1.4rem; font-weight: 700; color: var(--text); border-bottom: 0; }
+  .yes { color: #00bb77; font-weight: 700; }
+  .no { color: var(--muted); }
+
   section { padding: 3rem 0; border-top: 1px solid var(--line); }
   h2 { font-size: 1.6rem; margin: 0 0 .5rem; letter-spacing: -.01em; }
   .sub { color: var(--muted); margin: 0 0 2rem; max-width: 42rem; }
@@ -132,7 +169,7 @@
   .note { border-left: 3px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 .8rem .8rem 0; color: var(--muted); }
   footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
   @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; padding-top: 2.5rem; gap: 2.5rem; }
+    .hero, .split { grid-template-columns: 1fr; padding-top: 2.5rem; gap: 2.5rem; }
     nav .hide-sm { display: none; }
   }
 </style>
@@ -146,6 +183,8 @@
     </a>
     <nav>
       <a class="hide-sm" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a>
+      <a class="hide-sm" href="#zmessage">Z-Message</a>
+      <a class="hide-sm" href="#premium">Premium</a>
       <a class="hide-sm" href="#pasang"><span lang="id">Cara pasang</span><span lang="en">Install</span></a>
       <a class="hide-sm" href="#update"><span lang="id">Pembaruan</span><span lang="en">Updates</span></a>
       <a class="hide-sm" href="#roadmap">Roadmap</a>
@@ -263,10 +302,89 @@
       </div>
       <div class="card">
         <h3>Premium</h3>
-        <p><span lang="id">Panggilan yang ditolak tidak memunculkan notifikasi panggilan tak terjawab, dan bisa disembunyikan dari riwayat telepon. HP tetap tenang. Pembayaran Premium online segera hadir.</span>
-        <span lang="en">Rejected calls leave no missed-call notification and can be hidden from your call history. Your phone stays calm. Online Premium payment is coming soon.</span></p>
+        <p><span lang="id">Panggilan yang ditolak tidak memunculkan notifikasi panggilan tak terjawab, dan bisa disembunyikan dari riwayat telepon. <a href="#premium">Bandingkan Gratis dan Premium</a>.</span>
+        <span lang="en">Rejected calls leave no missed-call notification and can be hidden from your call history. <a href="#premium">Compare Free and Premium</a>.</span></p>
       </div>
     </div>
+  </section>
+
+  <section id="zmessage">
+    <div class="split">
+      <div class="demo">
+        <div class="phone" role="img" aria-label="Ilustrasi daftar pesan Z-Message / Illustration of the Z-Message conversation list">
+          <div class="screen" aria-hidden="true">
+            <h4>Z-Message</h4>
+            <div class="m-chips">
+              <span class="m-chip on"><span lang="id">Semua</span><span lang="en">All</span> <span class="m-n">3</span></span>
+              <span class="m-chip"><span lang="id">Belum dibaca</span><span lang="en">Unread</span> <span class="m-n">3</span></span>
+              <span class="m-chip">Bank <span class="m-n">1</span></span>
+              <span class="m-chip"><span lang="id">Lainnya</span><span lang="en">Other</span></span>
+            </div>
+            <div class="m-row unread"><div class="m-av">B</div><div class="m-body"><div class="m-top"><b>BANKKU</b><time>09.41</time></div>
+              <small><span lang="id">Kode OTP 482913, jangan berikan ke siapa pun</span><span lang="en">OTP 482913, never share it with anyone</span></small></div><span class="m-bubble">1</span></div>
+            <div class="m-row unread"><div class="m-av">A</div><div class="m-body"><div class="m-top"><b>Andi</b><time>09.12</time></div>
+              <small><span lang="id">Gambar</span><span lang="en">Image</span></small></div><span class="m-bubble">2</span></div>
+            <div class="m-row"><div class="m-av">K</div><div class="m-body"><div class="m-top"><b><span lang="id">Kantor</span><span lang="en">Office</span></b><time><span lang="id">Kemarin</span><span lang="en">Yesterday</span></time></div>
+              <small><span lang="id">Rapat dipindah ke jam 2</span><span lang="en">Meeting moved to 2 pm</span></small></div></div>
+            <div class="m-warn"><b><span lang="id">Waspada phishing</span><span lang="en">Phishing warning</span></b>
+              <span lang="id">Pengirim mengaku bank, tapi link-nya bukan situs resmi. 1 pesan dikarantina.</span>
+              <span lang="en">The sender claims to be a bank, but the link is not its official site. 1 message quarantined.</span></div>
+            <div class="m-fab"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 17.3V20h2.7l8-8-2.7-2.7zM19.7 7a1 1 0 0 0 0-1.4l-1.3-1.3a1 1 0 0 0-1.4 0l-1.6 1.6 2.7 2.7z"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h2>Z-Message</h2>
+        <p class="sub">
+          <span lang="id">Aplikasi SMS yang ikut terpasang bersama Zenoir Guard, dengan ikon sendiri di layar utama. Jadikan aplikasi SMS default, dan SMS phishing disaring sebelum Anda sempat mengetuk link-nya. Tetap tanpa internet: semua pemeriksaan dilakukan di HP.</span>
+          <span lang="en">An SMS app that comes with Zenoir Guard, with its own icon on your home screen. Make it your default SMS app and phishing SMS are caught before you tap the link. Still no internet: every check runs on the phone.</span>
+        </p>
+        <div class="grid">
+          <div class="card">
+            <h3><span lang="id">Deteksi phishing offline</span><span lang="en">Offline phishing detection</span></h3>
+            <p><span lang="id">Mengenali pengirim yang mengaku bank atau e-wallet tapi membawa link tidak resmi, link pendek, domain mirip, atau alamat IP.</span>
+            <span lang="en">Spots senders that claim to be a bank or e-wallet but carry unofficial links, short links, look-alike domains or IP addresses.</span></p>
+          </div>
+          <div class="card">
+            <h3><span lang="id">Karantina</span><span lang="en">Quarantine</span></h3>
+            <p><span lang="id">SMS berbahaya dipindahkan ke Karantina, bukan langsung dihapus. Pulihkan jika keliru; sisanya terhapus otomatis setelah 7, 14, atau 30 hari.</span>
+            <span lang="en">Dangerous SMS go to Quarantine instead of being deleted. Restore one if it was a mistake; the rest are removed after 7, 14 or 30 days.</span></p>
+          </div>
+          <div class="card">
+            <h3><span lang="id">Rapi dan cepat</span><span lang="en">Tidy and fast</span></h3>
+            <p><span lang="id">Filter Semua, Belum dibaca, Bank, dan Lainnya dengan jumlah pesan baru, tombol salin kode OTP, balas dari notifikasi, kirim gambar, dan dual SIM.</span>
+            <span lang="en">All, Unread, Bank and Other filters with new-message counts, a copy button for OTP codes, reply from the notification, image sending and dual SIM.</span></p>
+          </div>
+          <div class="card">
+            <h3><span lang="id">Pesan Anda tidak dipindah</span><span lang="en">Your messages stay put</span></h3>
+            <p><span lang="id">SMS tetap tersimpan di penyimpanan SMS Android. Kembali ke aplikasi Pesan bawaan kapan saja tanpa kehilangan pesan.</span>
+            <span lang="en">SMS stay in Android's own SMS storage. Switch back to your built-in Messages app any time without losing anything.</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="premium">
+    <h2>Premium</h2>
+    <p class="sub">
+      <span lang="id">Semua perlindungan dasar gratis. Premium membuat HP lebih tenang: tanpa jejak panggilan spam dan tanpa SMS phishing di kotak masuk. Pembayaran Premium online segera hadir.</span>
+      <span lang="en">All the core protection is free. Premium keeps your phone calmer: no trace of spam calls and no phishing SMS in your inbox. Online Premium payment is coming soon.</span>
+    </p>
+    <table class="tiers">
+      <thead><tr><th></th><th><span lang="id">Gratis</span><span lang="en">Free</span></th><th>Premium</th></tr></thead>
+      <tbody>
+        <tr class="grp"><th colspan="3"><span lang="id">Panggilan</span><span lang="en">Calls</span></th></tr>
+        <tr><th><span lang="id">Blokir per prefix, nomor persis, atau semua non-kontak</span><span lang="en">Block by prefix, exact number, or everyone outside contacts</span></th><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><th><span lang="id">Deteksi spam otomatis, log, dan impor/ekspor CSV</span><span lang="en">Automatic spam detection, log and CSV import/export</span></th><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><th><span lang="id">Tanpa notifikasi panggilan tak terjawab untuk panggilan yang ditolak</span><span lang="en">No missed-call notification for rejected calls</span></th><td class="no">–</td><td class="yes">✓</td></tr>
+        <tr><th><span lang="id">Sembunyikan panggilan yang ditolak dari riwayat telepon</span><span lang="en">Hide rejected calls from your call history</span></th><td class="no">–</td><td class="yes">✓</td></tr>
+        <tr class="grp"><th colspan="3">Z-Message</th></tr>
+        <tr><th><span lang="id">Aplikasi SMS lengkap (kirim, terima, gambar, dual SIM)</span><span lang="en">Full SMS app (send, receive, images, dual SIM)</span></th><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><th><span lang="id">Peringatan SMS phishing</span><span lang="en">Phishing SMS warnings</span></th><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><th><span lang="id">Karantina otomatis SMS phishing</span><span lang="en">Automatic quarantine of phishing SMS</span></th><td class="no">–</td><td class="yes">✓</td></tr>
+      </tbody>
+    </table>
   </section>
 
   <section id="pasang">
