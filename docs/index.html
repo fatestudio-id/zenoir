@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zenoir Guard: blokir panggilan spam tanpa internet</title>
-<meta name="description" content="Zenoir Guard memblokir panggilan spam di Android berdasarkan prefix, nomor persis, atau semua non-kontak. Sepenuhnya offline, tanpa izin internet.">
+<title>Zenoir Guard: blokir panggilan spam, offline first</title>
+<meta name="description" content="Zenoir Guard memblokir panggilan spam di Android berdasarkan prefix, nomor persis, atau semua non-kontak. Offline first: setiap keputusan diambil di HP berdasarkan aturan Anda.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -122,6 +122,13 @@
   ol.steps span { color: var(--muted); }
   code { font-size: .85em; background: var(--surface); border: 1px solid var(--line); border-radius: .3rem; padding: .05rem .35rem;
     word-break: break-all; }
+  .star { color: #00bb77; text-decoration: none; font-weight: 700; padding-left: .05rem; }
+  .road { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .road li { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; }
+  .road h3 { margin: .5rem 0 .35rem; font-size: 1.05rem; }
+  .road p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .6rem; border-radius: 99px; border: 1px solid #00bb77; color: #00bb77; }
+  .foot-star { font-size: .85rem; color: var(--muted); margin: 1rem 0 0; }
   .note { border-left: 3px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 .8rem .8rem 0; color: var(--muted); }
   footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
   @media (max-width: 760px) {
@@ -141,6 +148,7 @@
       <a class="hide-sm" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a>
       <a class="hide-sm" href="#pasang"><span lang="id">Cara pasang</span><span lang="en">Install</span></a>
       <a class="hide-sm" href="#update"><span lang="id">Pembaruan</span><span lang="en">Updates</span></a>
+      <a class="hide-sm" href="#roadmap">Roadmap</a>
       <a class="hide-sm" href="#privasi"><span lang="id">Privasi</span><span lang="en">Privacy</span></a>
       <div class="lang" role="group" aria-label="Bahasa / Language">
         <button type="button" data-set-lang="id" aria-pressed="true">ID</button>
@@ -154,12 +162,12 @@
   <div class="hero">
     <div>
       <h1>
-        <span lang="id">Blokir panggilan spam, tanpa internet.</span>
-        <span lang="en">Block spam calls, no internet needed.</span>
+        <span lang="id">Blokir panggilan spam. Offline first.</span>
+        <span lang="en">Block spam calls. Offline first.</span>
       </h1>
       <p class="lead">
-        <span lang="id">Zenoir Guard menyaring panggilan masuk di Android berdasarkan aturan Anda sendiri: prefix, nomor persis, atau semua nomor di luar kontak. Semua keputusan diambil di HP, dalam hitungan milidetik.</span>
-        <span lang="en">Zenoir Guard screens incoming calls on Android using your own rules: prefixes, exact numbers, or everyone outside your contacts. Every decision is made on the phone, in milliseconds.</span>
+        <span lang="id">Zenoir Guard menyaring panggilan masuk di Android berdasarkan aturan Anda sendiri: prefix, nomor persis, atau semua nomor di luar kontak. Semua keputusan diambil di HP, dalam hitungan milidetik, tanpa menunggu internet. Internet hanya dipakai untuk Sync aturan kolektif dan Caller ID<a class="star" href="#roadmap">*</a>.</span>
+        <span lang="en">Zenoir Guard screens incoming calls on Android using your own rules: prefixes, exact numbers, or everyone outside your contacts. Every decision is made on the phone, in milliseconds, without waiting for the internet. The internet is only used for collective rule Sync and Caller ID<a class="star" href="#roadmap">*</a>.</span>
       </p>
       <div class="cta">
         <a class="btn" href="https://github.com/fatestudio-id/zenoir/releases/latest/download/ZenoirGuard.apk">
@@ -172,7 +180,7 @@
         </span>
       </div>
       <ul class="badges">
-        <li><span lang="id">Tanpa izin internet</span><span lang="en">No internet permission</span></li>
+        <li><span lang="id">Offline first: blokir pakai aturan</span><span lang="en">Offline first: rule-based blocking</span></li>
         <li><span lang="id">Tanpa iklan &amp; pelacak</span><span lang="en">No ads or trackers</span></li>
         <li><span lang="id">Teruji di HyperOS</span><span lang="en">Tested on HyperOS</span></li>
       </ul>
@@ -288,8 +296,8 @@
   <section id="update">
     <h2><span lang="id">Pembaruan otomatis</span><span lang="en">Automatic updates</span></h2>
     <p class="sub">
-      <span lang="id">Karena tidak lewat Play Store, gunakan <a href="https://obtainium.imranr.dev/">Obtainium</a>, aplikasi gratis dan open source yang memantau rilis di GitHub dan memasang pembaruan untuk Anda. Zenoir Guard sendiri tetap tanpa izin internet.</span>
-      <span lang="en">Since it is not on the Play Store, use <a href="https://obtainium.imranr.dev/">Obtainium</a>, a free, open-source app that watches GitHub releases and installs updates for you. Zenoir Guard itself still has no internet permission.</span>
+      <span lang="id">Karena tidak lewat Play Store, gunakan <a href="https://obtainium.imranr.dev/">Obtainium</a>, aplikasi gratis dan open source yang memantau rilis di GitHub dan memasang pembaruan untuk Anda. Penyaringan panggilan di Zenoir Guard sendiri tetap berjalan offline.</span>
+      <span lang="en">Since it is not on the Play Store, use <a href="https://obtainium.imranr.dev/">Obtainium</a>, a free, open-source app that watches GitHub releases and installs updates for you. Call screening in Zenoir Guard itself still runs offline.</span>
     </p>
     <ol class="steps">
       <li><div><strong><span lang="id">Pasang Obtainium</span><span lang="en">Install Obtainium</span></strong>
@@ -307,11 +315,34 @@
     </ol>
   </section>
 
+  <section id="roadmap">
+    <h2>Roadmap</h2>
+    <p class="sub">
+      <span lang="id">Fitur berikut sedang direncanakan untuk pengguna Premium. Prinsipnya tetap sama: aturan dulu, diputuskan offline di HP. Internet hanya dipakai saat Anda menekan Sync atau mengecek nomor.</span>
+      <span lang="en">These features are planned for Premium users. The principle stays the same: rules first, decided offline on the phone. The internet is only used when you tap Sync or look up a number.</span>
+    </p>
+    <ul class="road">
+      <li>
+        <span class="tag"><span lang="id">Direncanakan</span><span lang="en">Planned</span></span>
+        <h3><span lang="id">Aturan kolektif*</span><span lang="en">Collective rules*</span></h3>
+        <p><span lang="id">Tandai aturan Anda sebagai "bagikan". Pola nomor yang dilaporkan beberapa pengguna berbeda menjadi aturan kolektif. Tekan Sync untuk mengambil yang terbaru; aturan kolektif hanya-baca dan selalu kalah dari kontak dan whitelist Anda. Yang dikirim hanya pola nomor dan aksinya, tanpa nama atau nomor Anda.</span>
+        <span lang="en">Mark your rules as "share". Number patterns reported by several different users become collective rules. Tap Sync to fetch the latest; collective rules are read-only and always lose to your contacts and whitelist. Only the number pattern and its action are sent, never your name or number.</span></p>
+      </li>
+      <li>
+        <span class="tag"><span lang="id">Direncanakan</span><span lang="en">Planned</span></span>
+        <h3><span lang="id">Caller ID*</span><span lang="en">Caller ID*</span></h3>
+        <p><span lang="id">Cek nama di balik nomor asing secara manual, termasuk nomor yang menghubungi lewat WhatsApp, untuk mengantisipasi penipu. Anda memilih sendiri apakah nama Anda dan nama kontak Anda ikut dibagikan; nama tidak pernah dipakai untuk memblokir, aturan tetap yang utama.</span>
+        <span lang="en">Look up the name behind an unknown number manually, including numbers that reach you on WhatsApp, to catch scammers early. You choose whether your own name and your contacts' names are shared; names are never used for blocking, rules still come first.</span></p>
+      </li>
+    </ul>
+    <p class="foot-star"><span lang="id">* Fitur mendatang. Saat tersedia, internet hanya dipakai untuk fitur ini.</span><span lang="en">* Upcoming feature. When available, the internet is only used for these features.</span></p>
+  </section>
+
   <section id="privasi">
     <h2><span lang="id">Privasi</span><span lang="en">Privacy</span></h2>
     <p class="sub">
-      <span lang="id">Zenoir Guard tidak meminta izin internet, jadi secara teknis tidak bisa mengirim data ke mana pun. Aturan, log panggilan, dan akses kontak tetap di HP Anda.</span>
-      <span lang="en">Zenoir Guard does not request the internet permission, so it technically cannot send data anywhere. Rules, call log and contacts access stay on your phone.</span>
+      <span lang="id">Offline first: aturan, log panggilan, dan akses kontak tetap di HP Anda, dan keputusan blokir tidak pernah menunggu server. Versi saat ini tidak meminta izin internet sama sekali. Nanti, internet hanya dipakai untuk Sync aturan kolektif dan Caller ID<a class="star" href="#roadmap">*</a>, keduanya opsional untuk pengguna Premium dan hanya berjalan saat Anda memintanya.</span>
+      <span lang="en">Offline first: rules, call log and contacts access stay on your phone, and blocking decisions never wait for a server. The current version does not request the internet permission at all. Later, the internet will only be used for collective rule Sync and Caller ID<a class="star" href="#roadmap">*</a>, both optional for Premium users and only when you ask for it.</span>
     </p>
     <p class="note">
       <span lang="id">Untuk memastikan APK asli, sidik jari sertifikat penandatangan (SHA-256) adalah:</span>
