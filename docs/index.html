@@ -51,6 +51,13 @@
     text-decoration: none; padding: .8rem 1.4rem; border-radius: 99px; border: 1px solid rgba(0, 0, 0, .08); }
   .btn:hover { filter: brightness(1.04) saturate(1.15); }
   .btn svg { width: 1.2rem; height: 1.2rem; }
+  dialog.soon { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); color: var(--text);
+    padding: 1.5rem; max-width: 26rem; width: calc(100% - 2rem); }
+  dialog.soon::backdrop { background: rgba(0, 0, 0, .5); }
+  dialog.soon h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
+  dialog.soon p { margin: 0 0 1.25rem; color: var(--muted); }
+  dialog.soon button { font: inherit; font-weight: 600; border: 1px solid var(--accent); background: var(--accent);
+    color: var(--accent-text); border-radius: 99px; padding: .5rem 1.2rem; cursor: pointer; }
   .meta { font-size: .9rem; color: var(--muted); }
   .badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; padding: 0; list-style: none; }
   .badges li { font-size: .85rem; padding: .25rem .75rem; border-radius: 99px; background: var(--soft); color: var(--text); }
@@ -147,7 +154,6 @@
     <nav>
       <a class="hide-sm" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a>
       <a class="hide-sm" href="#pasang"><span lang="id">Cara pasang</span><span lang="en">Install</span></a>
-      <a class="hide-sm" href="#update"><span lang="id">Pembaruan</span><span lang="en">Updates</span></a>
       <a class="hide-sm" href="#roadmap">Roadmap</a>
       <a class="hide-sm" href="#privasi"><span lang="id">Privasi</span><span lang="en">Privacy</span></a>
       <div class="lang" role="group" aria-label="Bahasa / Language">
@@ -166,17 +172,17 @@
         <span lang="en">Block spam calls. Offline first.</span>
       </h1>
       <p class="lead">
-        <span lang="id">Zenoir Guard menyaring panggilan masuk di Android berdasarkan aturan Anda sendiri: prefix, nomor persis, atau semua nomor di luar kontak. Semua keputusan diambil di HP, dalam hitungan milidetik, tanpa menunggu internet. Internet hanya dipakai untuk Sync aturan kolektif dan Caller ID<a class="star" href="#roadmap">*</a>.</span>
-        <span lang="en">Zenoir Guard screens incoming calls on Android using your own rules: prefixes, exact numbers, or everyone outside your contacts. Every decision is made on the phone, in milliseconds, without waiting for the internet. The internet is only used for collective rule Sync and Caller ID<a class="star" href="#roadmap">*</a>.</span>
+        <span lang="id">Zenoir Guard menyaring panggilan masuk di Android berdasarkan aturan Anda sendiri: prefix, nomor persis, atau semua nomor di luar kontak. Semua keputusan diambil di HP, dalam hitungan milidetik, tanpa menunggu internet. Internet hanya dipakai untuk akun dan Premium, laporan error, serta Sync aturan kolektif dan Caller ID<a class="star" href="#roadmap">*</a>.</span>
+        <span lang="en">Zenoir Guard screens incoming calls on Android using your own rules: prefixes, exact numbers, or everyone outside your contacts. Every decision is made on the phone, in milliseconds, without waiting for the internet. The internet is only used for your account and Premium, error reports, and collective rule Sync and Caller ID<a class="star" href="#roadmap">*</a>.</span>
       </p>
       <div class="cta">
-        <a class="btn" href="https://github.com/fatestudio-id/zenoir/releases/latest/download/ZenoirGuard.apk">
+        <a class="btn" data-soon href="https://play.google.com/store/apps/details?id=id.fatestudio.zenoir">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg>
-          <span lang="id">Unduh APK</span><span lang="en">Download APK</span>
+          <span lang="id">Dapatkan aplikasi</span><span lang="en">Get the app</span>
         </a>
         <span class="meta">
-          <span lang="id">Android 10 atau lebih baru · gratis, Premium opsional · <a href="https://github.com/fatestudio-id/zenoir/releases">semua rilis</a></span>
-          <span lang="en">Android 10 or newer · free, Premium optional · <a href="https://github.com/fatestudio-id/zenoir/releases">all releases</a></span>
+          <span lang="id">Android 10 atau lebih baru · gratis, Premium opsional · segera di Google Play</span>
+          <span lang="en">Android 10 or newer · free, Premium optional · coming to Google Play</span>
         </span>
       </div>
       <ul class="badges">
@@ -272,15 +278,12 @@
   <section id="pasang">
     <h2><span lang="id">Cara pasang</span><span lang="en">How to install</span></h2>
     <p class="sub">
-      <span lang="id">Zenoir Guard tidak ada di Play Store. Pasang langsung dari file APK di halaman ini.</span>
-      <span lang="en">Zenoir Guard is not on the Play Store. Install it directly from the APK on this page.</span>
+      <span lang="id">Zenoir Guard akan tersedia di Google Play. Saat ini masih dalam pengujian internal.</span>
+      <span lang="en">Zenoir Guard is coming to Google Play. It is in internal testing right now.</span>
     </p>
     <ol class="steps">
-      <li><div><strong><span lang="id">Unduh APK</span><span lang="en">Download the APK</span></strong>
-        <span><span lang="id">Buka halaman ini di HP, lalu ketuk <b>Unduh APK</b>.</span><span lang="en">Open this page on your phone and tap <b>Download APK</b>.</span></span></div></li>
-      <li><div><strong><span lang="id">Izinkan pemasangan</span><span lang="en">Allow the install</span></strong>
-        <span><span lang="id">Buka file yang diunduh. Jika diminta, izinkan browser atau pengelola file untuk memasang aplikasi dari sumber ini.</span>
-        <span lang="en">Open the downloaded file. If asked, allow your browser or file manager to install apps from this source.</span></span></div></li>
+      <li><div><strong><span lang="id">Pasang dari Google Play</span><span lang="en">Install from Google Play</span></strong>
+        <span><span lang="id">Ketuk <b>Dapatkan aplikasi</b> di halaman ini, lalu pasang dari Google Play (segera hadir).</span><span lang="en">Tap <b>Get the app</b> on this page and install it from Google Play (coming soon).</span></span></div></li>
       <li><div><strong><span lang="id">Jadikan aplikasi penyaring panggilan</span><span lang="en">Make it your call screening app</span></strong>
         <span><span lang="id">Buka Zenoir Guard, ketuk <b>Aktifkan</b> di Beranda, lalu pilih Zenoir Guard sebagai aplikasi ID penelepon &amp; spam. Izinkan juga akses kontak.</span>
         <span lang="en">Open Zenoir Guard, tap <b>Activate</b> on the Home screen, and choose Zenoir Guard as your caller ID &amp; spam app. Allow contacts access too.</span></span></div></li>
@@ -288,30 +291,8 @@
         <span><span lang="id">Ikuti <b>Panduan penyiapan HyperOS</b> di Beranda: aktifkan Autostart dan atur penghemat baterai ke Tanpa batasan agar penyaringan tetap jalan setelah restart.</span>
         <span lang="en">Follow the <b>HyperOS setup guide</b> on the Home screen: enable Autostart and set battery saver to No restrictions so screening keeps working after a restart.</span></span></div></li>
       <li><div><strong><span lang="id">Tambahkan aturan</span><span lang="en">Add rules</span></strong>
-        <span><span lang="id">Di tab Aturan, tambah prefix atau nomor, atau pilih langsung dari kontak. Untuk pembaruan otomatis, lihat bagian di bawah.</span>
-        <span lang="en">In the Rules tab, add a prefix or number, or pick from contacts. For automatic updates, see the section below.</span></span></div></li>
-    </ol>
-  </section>
-
-  <section id="update">
-    <h2><span lang="id">Pembaruan otomatis</span><span lang="en">Automatic updates</span></h2>
-    <p class="sub">
-      <span lang="id">Karena tidak lewat Play Store, gunakan <a href="https://obtainium.imranr.dev/">Obtainium</a>, aplikasi gratis dan open source yang memantau rilis di GitHub dan memasang pembaruan untuk Anda. Penyaringan panggilan di Zenoir Guard sendiri tetap berjalan offline.</span>
-      <span lang="en">Since it is not on the Play Store, use <a href="https://obtainium.imranr.dev/">Obtainium</a>, a free, open-source app that watches GitHub releases and installs updates for you. Call screening in Zenoir Guard itself still runs offline.</span>
-    </p>
-    <ol class="steps">
-      <li><div><strong><span lang="id">Pasang Obtainium</span><span lang="en">Install Obtainium</span></strong>
-        <span><span lang="id">Buka <a href="https://obtainium.imranr.dev/">obtainium.imranr.dev</a> di HP, unduh APK-nya, lalu pasang.</span>
-        <span lang="en">Open <a href="https://obtainium.imranr.dev/">obtainium.imranr.dev</a> on your phone, download the APK and install it.</span></span></div></li>
-      <li><div><strong><span lang="id">Tambahkan Zenoir Guard</span><span lang="en">Add Zenoir Guard</span></strong>
-        <span><span lang="id">Di HP, ketuk <a href="obtainium://add/https://github.com/fatestudio-id/zenoir">tambahkan ke Obtainium</a>. Atau buka Obtainium → <b>Tambah aplikasi</b>, tempel URL <code>https://github.com/fatestudio-id/zenoir</code>, lalu ketuk <b>Tambah</b>.</span>
-        <span lang="en">On your phone, tap <a href="obtainium://add/https://github.com/fatestudio-id/zenoir">add to Obtainium</a>. Or open Obtainium → <b>Add app</b>, paste <code>https://github.com/fatestudio-id/zenoir</code> and tap <b>Add</b>.</span></span></div></li>
-      <li><div><strong><span lang="id">Pasang lewat Obtainium</span><span lang="en">Install through Obtainium</span></strong>
-        <span><span lang="id">Ketuk <b>Pasang</b> di Obtainium. Jika Zenoir Guard sudah terpasang dari situs ini, Obtainium akan mengenalinya dan cukup memantau versi berikutnya.</span>
-        <span lang="en">Tap <b>Install</b> in Obtainium. If Zenoir Guard is already installed from this site, Obtainium recognises it and just watches for the next version.</span></span></div></li>
-      <li><div><strong><span lang="id">Aturan Anda tetap aman</span><span lang="en">Your rules are kept</span></strong>
-        <span><span lang="id">Pembaruan dipasang di atas versi lama, jadi aturan, log, dan setelan tidak hilang. Jangan hapus aplikasinya sebelum memperbarui; ekspor CSV sesekali sebagai cadangan.</span>
-        <span lang="en">Updates install over the old version, so rules, log and settings are kept. Don't uninstall before updating; export a CSV now and then as a backup.</span></span></div></li>
+        <span><span lang="id">Di tab Aturan, tambah prefix atau nomor, atau pilih langsung dari kontak. Pembaruan aplikasi datang lewat Google Play.</span>
+        <span lang="en">In the Rules tab, add a prefix or number, or pick from contacts. App updates come through Google Play.</span></span></div></li>
     </ol>
   </section>
 
@@ -341,13 +322,8 @@
   <section id="privasi">
     <h2><span lang="id">Privasi</span><span lang="en">Privacy</span></h2>
     <p class="sub">
-      <span lang="id">Offline first: aturan, log panggilan, dan akses kontak tetap di HP Anda, dan keputusan blokir tidak pernah menunggu server. Versi saat ini tidak meminta izin internet sama sekali. Nanti, internet hanya dipakai untuk Sync aturan kolektif dan Caller ID<a class="star" href="#roadmap">*</a>, keduanya opsional untuk pengguna Premium dan hanya berjalan saat Anda memintanya.</span>
-      <span lang="en">Offline first: rules, call log and contacts access stay on your phone, and blocking decisions never wait for a server. The current version does not request the internet permission at all. Later, the internet will only be used for collective rule Sync and Caller ID<a class="star" href="#roadmap">*</a>, both optional for Premium users and only when you ask for it.</span>
-    </p>
-    <p class="note">
-      <span lang="id">Untuk memastikan APK asli, sidik jari sertifikat penandatangan (SHA-256) adalah:</span>
-      <span lang="en">To verify the APK is genuine, the signing certificate fingerprint (SHA-256) is:</span>
-      <br><code>F2:39:3B:1E:02:DE:6E:11:B1:AB:5D:79:1C:08:1A:62:10:00:62:82:D5:2B:5D:FA:52:7D:07:2D:15:D7:5C:7A</code>
+      <span lang="id">Offline first: aturan, log panggilan, dan akses kontak tetap di HP Anda, dan keputusan blokir tidak pernah menunggu server. Internet hanya dipakai untuk akun (masuk dengan kode email) dan status Premium, laporan error aplikasi (tanpa isi SMS, nomor telepon, atau kontak), serta nanti Sync aturan kolektif dan Caller ID<a class="star" href="#roadmap">*</a>. Tanpa akun, semua perlindungan offline tetap berjalan.</span>
+      <span lang="en">Offline first: rules, call log and contacts access stay on your phone, and blocking decisions never wait for a server. The internet is only used for your account (sign in with an email code) and Premium status, app error reports (without SMS content, phone numbers or contacts), and later collective rule Sync and Caller ID<a class="star" href="#roadmap">*</a>. Without an account, all offline protection keeps working.</span>
     </p>
   </section>
 </main>
@@ -359,7 +335,25 @@
   </div>
 </footer>
 
+<dialog class="soon" id="soon" aria-labelledby="soon-title">
+  <h3 id="soon-title"><span lang="id">Segera hadir di Google Play</span><span lang="en">Coming soon to Google Play</span></h3>
+  <p><span lang="id">Zenoir Guard sedang dalam pengujian internal dan belum bisa diunduh umum. Pantau halaman ini untuk kabar rilisnya.</span>
+    <span lang="en">Zenoir Guard is in internal testing and not yet available to the public. Check back here for the release.</span></p>
+  <form method="dialog"><button><span lang="id">Mengerti</span><span lang="en">Got it</span></button></form>
+</dialog>
+
 <script>
+  (function () {
+    // Tombol "Dapatkan aplikasi" menuju Google Play; selama belum rilis, tampilkan info segera hadir.
+    var dlg = document.getElementById('soon');
+    document.querySelectorAll('[data-soon]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (!dlg || typeof dlg.showModal !== 'function') return;
+        e.preventDefault();
+        dlg.showModal();
+      });
+    });
+  })();
   (function () {
     var root = document.documentElement;
     var buttons = document.querySelectorAll('[data-set-lang]');
