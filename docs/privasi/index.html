@@ -54,18 +54,19 @@
     <p class="meta">Berlaku sejak 14 Desember 2026 · Pengembang: Fate Studio, Indonesia · Kontak: <a href="mailto:support@fatestudio.id">support@fatestudio.id</a></p>
 
     <h2>Ringkasan</h2>
-    <p>Zenoir Guard bekerja <em>offline first</em>. Aturan blokir, keputusan blokir, riwayat panggilan, kontak, dan isi SMS diproses di HP Anda dan tidak dikirim ke server kami. Akun bersifat opsional; tanpa akun semua perlindungan offline tetap berjalan.</p>
+    <p>Zenoir Guard bekerja <em>offline first</em>. Keputusan blokir, riwayat panggilan, kontak, dan isi SMS diproses di HP Anda dan tidak dikirim ke server kami. Aturan blokir tersimpan di HP; bila Anda masuk akun, aturan juga dicadangkan ke akun Anda. Akun bersifat opsional; tanpa akun semua perlindungan offline tetap berjalan.</p>
 
     <h2>Data yang kami kumpulkan</h2>
     <ul>
       <li><strong>Akun (opsional):</strong> alamat email untuk masuk dengan kode sekali pakai, serta status Premium akun.</li>
+      <li><strong>Cadangan aturan (dengan akun):</strong> nomor atau awalan nomor pada aturan blokir dan pengecualian Anda, beserta jenis dan aksi aturan, agar aturan kembali saat Anda masuk di HP lain. Catatan aturan dan nama kontak tidak ikut dikirim. Aturan yang Anda hapus dibuang dari cadangan paling lama 90 hari kemudian.</li>
       <li><strong>Langganan:</strong> token dan status langganan Google Play untuk mengaktifkan Premium. Pembayaran diproses Google; kami tidak menerima data kartu atau rekening.</li>
       <li><strong>Family:</strong> alamat email anggota yang Anda undang, untuk mengirim undangan dan memberi Premium, serta hash ID perangkat kepala family untuk mencegah penyalahgunaan kursi.</li>
       <li><strong>Laporan error:</strong> saat aplikasi crash atau mengalami galat, kami menerima ringkasan teknis (versi aplikasi, model HP, versi Android, jejak galat, dan hash ID pemasangan). Alamat email dan deret angka disamarkan sebelum dikirim. Disimpan paling lama 90 hari.</li>
     </ul>
 
     <h2>Data yang tidak kami kumpulkan</h2>
-    <p>Isi SMS/MMS, nomor telepon, daftar kontak, riwayat panggilan, dan lokasi tidak pernah dikirim ke server kami.</p>
+    <p>Isi SMS/MMS, daftar kontak, riwayat panggilan, dan lokasi tidak pernah dikirim ke server kami. Nomor telepon hanya dikirim sebagai bagian dari cadangan aturan di atas.</p>
 
     <h2>Izin di HP dan kegunaannya</h2>
     <ul>
@@ -74,14 +75,14 @@
       <li><strong>Riwayat panggilan:</strong> mendeteksi nomor tak dikenal yang menelepon berulang, untuk saran aturan blokir.</li>
       <li><strong>Kontak:</strong> mode "blokir semua yang bukan kontak" dan menampilkan nama pengirim.</li>
       <li><strong>Status telepon:</strong> memilih kartu SIM saat mengirim SMS.</li>
-      <li><strong>Notifikasi dan internet:</strong> pemberitahuan, akun, status Premium, dan laporan error.</li>
+      <li><strong>Notifikasi dan internet:</strong> pemberitahuan, akun, status Premium, cadangan aturan, dan laporan error.</li>
     </ul>
 
     <h2>Penyedia layanan</h2>
     <p>Cloudflare (server API dan situs), Neon (database dan login), f14 (pengiriman email), dan Google Play (pembayaran) memproses data atas nama kami. Kami tidak menjual data dan tidak membagikannya untuk iklan.</p>
 
     <h2>Penyimpanan dan keamanan</h2>
-    <p>Semua koneksi memakai HTTPS. Data akun disimpan selama akun aktif; laporan error paling lama 90 hari.</p>
+    <p>Semua koneksi memakai HTTPS. Data akun dan cadangan aturan disimpan selama akun aktif dan dihapus bersama akun; laporan error paling lama 90 hari.</p>
 
     <h2>Hapus akun</h2>
     <p>Anda dapat menghapus akun kapan saja dari aplikasi atau lewat email. Lihat <a href="../hapus-akun/">cara menghapus akun</a>.</p>
