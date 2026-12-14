@@ -1,29 +1,39 @@
 <!doctype html>
-<html lang="id" data-lang="id">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hapus akun · Zenoir Guard</title>
 <meta name="description" content="Cara menghapus akun Zenoir Guard dari aplikasi atau lewat email, serta data yang dihapus dan disimpan.">
 <meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://zenoir.fatestudio.id/hapus-akun/">
+<link rel="alternate" hreflang="id" href="https://zenoir.fatestudio.id/hapus-akun/">
+<link rel="alternate" hreflang="en" href="https://zenoir.fatestudio.id/delete-account/">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var q = /[?&]lang=(id|en)\b/.exec(location.search), saved = null;
+    try { saved = localStorage.getItem('zenoir-lang'); } catch (e) {}
+    var want = q ? q[1] : (saved || ((navigator.language || 'id').toLowerCase().indexOf('id') === 0 ? 'id' : 'en'));
+    if (want === 'en') location.replace('../delete-account/' + location.hash);
+  })();
+</script>
 <style>
   :root { --bg: #ffffff; --surface: #fafafa; --text: #000000; --muted: #737373; --line: #dbdbdb; --accent: #000000; --accent-text: #ffffff; }
   @media (prefers-color-scheme: dark) { :root { --bg: #000000; --surface: #101010; --text: #f3f5f7; --muted: #8a8a8a; --line: #262626; --accent: #ffffff; --accent-text: #000000; } }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.65;
     font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-  html[data-lang="id"] [lang="en"], html[data-lang="en"] [lang="id"] { display: none !important; }
   a { color: var(--accent); }
   .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
   header { border-bottom: 1px solid var(--line); background: var(--surface); }
   header .wrap { display: flex; align-items: center; justify-content: space-between; height: 3.5rem; gap: 1rem; }
   .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--text); text-decoration: none; }
   .lang { display: flex; }
-  .lang button { font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 1px solid var(--line); padding: .15rem .6rem; cursor: pointer; }
-  .lang button:first-child { border-radius: 99px 0 0 99px; }
-  .lang button:last-child { border-radius: 0 99px 99px 0; border-left: 0; }
-  .lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .lang a { font-size: .85rem; color: var(--muted); text-decoration: none; border: 1px solid var(--line); padding: .15rem .6rem; }
+  .lang a:first-child { border-radius: 99px 0 0 99px; }
+  .lang a:last-child { border-radius: 0 99px 99px 0; border-left: 0; }
+  .lang a[aria-current="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
   main { padding-block: 2.5rem 3rem; }
   h1 { font-size: clamp(1.7rem, 4vw, 2.2rem); line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.01em; }
   h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
@@ -36,14 +46,10 @@
 <header>
   <div class="wrap">
     <a class="brand" href="../"><img src="../icon.svg" alt="" width="28" height="28"> Zenoir Guard</a>
-    <div class="lang" role="group" aria-label="Bahasa / Language">
-      <button type="button" data-set-lang="id" aria-pressed="true">ID</button>
-      <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
-    </div>
+    <nav class="lang" aria-label="Bahasa / Language"><a href="../hapus-akun/?lang=id" data-set-lang="id" hreflang="id" aria-current="true">ID</a><a href="../delete-account/" data-set-lang="en" hreflang="en" aria-current="false">EN</a></nav>
   </div>
 </header>
 <main class="wrap">
-  <div lang="id">
     <h1>Hapus akun Zenoir Guard</h1>
     <p class="meta">Fate Studio · <a href="mailto:support@fatestudio.id">support@fatestudio.id</a></p>
 
@@ -74,60 +80,14 @@
     <h2>Langganan Google Play</h2>
     <p>Menghapus akun tidak membatalkan langganan. Batalkan di <a href="https://play.google.com/store/account/subscriptions">Google Play → Langganan</a> agar tidak ditagih lagi.</p>
     <p>Aturan blokir dan SMS yang tersimpan di HP tidak terhapus; hapus dengan mencopot aplikasi bila perlu.</p>
-  </div>
-
-  <div lang="en">
-    <h1>Delete your Zenoir Guard account</h1>
-    <p class="meta">Fate Studio · <a href="mailto:support@fatestudio.id">support@fatestudio.id</a></p>
-
-    <h2>From the app (fastest)</h2>
-    <ol>
-      <li>Open Zenoir Guard, then <strong>Settings → Account</strong>.</li>
-      <li>Tap <strong>Delete account</strong> and read the explanation.</li>
-      <li>Tap <strong>Send confirmation code</strong>, enter the code sent to your account email, then <strong>Delete account permanently</strong>.</li>
-    </ol>
-
-    <h2>By email</h2>
-    <p>Email <a href="mailto:support@fatestudio.id?subject=Delete%20account">support@fatestudio.id</a> from your account's email address with the subject <strong>Delete account</strong>. We process it within 30 days and let you know when it is done.</p>
-
-    <h2>What is deleted</h2>
-    <ul>
-      <li>Your sign-in account and email address.</li>
-      <li>Premium status from gifts (grants).</li>
-      <li>Family: if you are the head, the family ends and all members return to Basic; if you are a member, you leave the family. Your email in the family history is replaced with an anonymous address.</li>
-      <li>Device data and error reports linked to your account.</li>
-    </ul>
-
-    <h2>What is kept</h2>
-    <ul>
-      <li>Google Play subscription transaction records (without your email or other personal data), for bookkeeping and refunds.</li>
-      <li>Error reports not linked to an account are kept for at most 90 days.</li>
-    </ul>
-
-    <h2>Google Play subscriptions</h2>
-    <p>Deleting your account does not cancel your subscription. Cancel it in <a href="https://play.google.com/store/account/subscriptions">Google Play → Subscriptions</a> so you are not charged again.</p>
-    <p>Blocking rules and SMS stored on your phone are not deleted; uninstall the app to remove them if needed.</p>
-  </div>
 </main>
 <footer>
-  <div class="wrap">Zenoir Guard by Fate Studio · <a href="../privasi/"><span lang="id">Kebijakan privasi</span><span lang="en">Privacy policy</span></a> · <a href="../hapus-akun/"><span lang="id">Hapus akun</span><span lang="en">Delete account</span></a> · <a href="../ketentuan/"><span lang="id">Ketentuan layanan</span><span lang="en">Terms of service</span></a></div>
+  <div class="wrap">Zenoir Guard by Fate Studio · <a href="../privasi/">Kebijakan privasi</a> · <a href="../hapus-akun/">Hapus akun</a> · <a href="../ketentuan/">Ketentuan layanan</a></div>
 </footer>
 <script>
-  (function () {
-    var root = document.documentElement;
-    var buttons = document.querySelectorAll('[data-set-lang]');
-    function set(lang) {
-      root.setAttribute('data-lang', lang);
-      root.setAttribute('lang', lang);
-      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)); });
-      try { localStorage.setItem('zenoir-lang', lang); } catch (e) {}
-    }
-    buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.setLang); }); });
-    var saved = null;
-    var q = /[?&]lang=(id|en)\b/.exec(location.search);
-    try { saved = q ? q[1] : localStorage.getItem('zenoir-lang'); } catch (e) {}
-    set(saved || ((navigator.language || 'id').toLowerCase().indexOf('id') === 0 ? 'id' : 'en'));
-  })();
+  document.querySelectorAll('[data-set-lang]').forEach(function (a) {
+    a.addEventListener('click', function () { try { localStorage.setItem('zenoir-lang', a.dataset.setLang); } catch (e) {} });
+  });
 </script>
 </body>
 </html>

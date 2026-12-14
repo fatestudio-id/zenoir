@@ -1,29 +1,39 @@
 <!doctype html>
-<html lang="id" data-lang="id">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ketentuan Layanan · Zenoir Guard</title>
 <meta name="description" content="Ketentuan layanan Zenoir Guard: akun, langganan Premium dan Family, pembatalan, dan batasan tanggung jawab.">
 <meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://zenoir.fatestudio.id/ketentuan/">
+<link rel="alternate" hreflang="id" href="https://zenoir.fatestudio.id/ketentuan/">
+<link rel="alternate" hreflang="en" href="https://zenoir.fatestudio.id/terms/">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var q = /[?&]lang=(id|en)\b/.exec(location.search), saved = null;
+    try { saved = localStorage.getItem('zenoir-lang'); } catch (e) {}
+    var want = q ? q[1] : (saved || ((navigator.language || 'id').toLowerCase().indexOf('id') === 0 ? 'id' : 'en'));
+    if (want === 'en') location.replace('../terms/' + location.hash);
+  })();
+</script>
 <style>
   :root { --bg: #ffffff; --surface: #fafafa; --text: #000000; --muted: #737373; --line: #dbdbdb; --accent: #000000; --accent-text: #ffffff; }
   @media (prefers-color-scheme: dark) { :root { --bg: #000000; --surface: #101010; --text: #f3f5f7; --muted: #8a8a8a; --line: #262626; --accent: #ffffff; --accent-text: #000000; } }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.65;
     font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-  html[data-lang="id"] [lang="en"], html[data-lang="en"] [lang="id"] { display: none !important; }
   a { color: var(--accent); }
   .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
   header { border-bottom: 1px solid var(--line); background: var(--surface); }
   header .wrap { display: flex; align-items: center; justify-content: space-between; height: 3.5rem; gap: 1rem; }
   .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--text); text-decoration: none; }
   .lang { display: flex; }
-  .lang button { font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 1px solid var(--line); padding: .15rem .6rem; cursor: pointer; }
-  .lang button:first-child { border-radius: 99px 0 0 99px; }
-  .lang button:last-child { border-radius: 0 99px 99px 0; border-left: 0; }
-  .lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .lang a { font-size: .85rem; color: var(--muted); text-decoration: none; border: 1px solid var(--line); padding: .15rem .6rem; }
+  .lang a:first-child { border-radius: 99px 0 0 99px; }
+  .lang a:last-child { border-radius: 0 99px 99px 0; border-left: 0; }
+  .lang a[aria-current="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
   main { padding-block: 2.5rem 3rem; }
   h1 { font-size: clamp(1.7rem, 4vw, 2.2rem); line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.01em; }
   h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
@@ -36,14 +46,10 @@
 <header>
   <div class="wrap">
     <a class="brand" href="../"><img src="../icon.svg" alt="" width="28" height="28"> Zenoir Guard</a>
-    <div class="lang" role="group" aria-label="Bahasa / Language">
-      <button type="button" data-set-lang="id" aria-pressed="true">ID</button>
-      <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
-    </div>
+    <nav class="lang" aria-label="Bahasa / Language"><a href="../ketentuan/?lang=id" data-set-lang="id" hreflang="id" aria-current="true">ID</a><a href="../terms/" data-set-lang="en" hreflang="en" aria-current="false">EN</a></nav>
   </div>
 </header>
 <main class="wrap">
-  <div lang="id">
     <h1>Ketentuan Layanan Zenoir Guard</h1>
     <p class="meta">Berlaku sejak 14 Desember 2026 · Penyedia: Fate Studio, Indonesia · Kontak: <a href="mailto:support@fatestudio.id">support@fatestudio.id</a></p>
 
@@ -98,84 +104,14 @@
       <li>Perubahan ketentuan diumumkan di halaman ini dengan tanggal berlaku baru. Perubahan penting juga diberitahukan di aplikasi.</li>
       <li>Pertanyaan dan keluhan: <a href="mailto:support@fatestudio.id">support@fatestudio.id</a>.</li>
     </ul>
-  </div>
-
-  <div lang="en">
-    <h1>Zenoir Guard Terms of Service</h1>
-    <p class="meta">Effective 14 December 2026 · Provider: Fate Studio, Indonesia · Contact: <a href="mailto:support@fatestudio.id">support@fatestudio.id</a></p>
-
-    <p>These terms govern your use of the Zenoir Guard app and related services (account, Premium, Family). By installing or using the app, you agree to these terms and the <a href="../privasi/?lang=en">Privacy Policy</a>. If you do not agree, do not use the app.</p>
-
-    <h2>1. The service</h2>
-    <ul>
-      <li>Zenoir Guard filters calls and SMS on your phone based on rules you create. Core protection works offline and does not require an account.</li>
-      <li>The account is optional and is used for online features: Premium across phones, Family, and other features that need our servers.</li>
-      <li>Features may be added, changed, or discontinued as the app evolves. We will announce in advance any change that reduces Premium benefits you have already paid for.</li>
-    </ul>
-
-    <h2>2. Account</h2>
-    <ul>
-      <li>The app is intended for users aged 18 and over.</li>
-      <li>You are responsible for keeping access to your account email secure; anyone who can read the sign-in code in that email can sign in to your account.</li>
-      <li>You can delete your account at any time, see <a href="../hapus-akun/?lang=en">Delete account</a>.</li>
-    </ul>
-
-    <h2>3. Premium and subscriptions</h2>
-    <ul>
-      <li>Premium is purchased as a subscription through Google Play. Prices, currency, and taxes are shown by Google Play before you pay. Payments are processed by Google under the Google Play terms.</li>
-      <li>Subscriptions renew automatically each period (monthly or yearly) until cancelled.</li>
-      <li><strong>Cancellation:</strong> cancel at any time in Google Play → Subscriptions. Premium stays active until the end of the paid period. We do not refund the remaining period, except where required by applicable law or the Google Play refund policy.</li>
-      <li><strong>Free trial:</strong> when offered, only for people who have never subscribed in this app. The first charge is made when the trial ends unless cancelled before then.</li>
-      <li><strong>Plan changes:</strong> upgrading to a larger plan or switching to yearly takes effect immediately, with the difference calculated by Google Play; downgrading takes effect from the next period.</li>
-      <li><strong>Price changes:</strong> existing subscribers are notified in advance through Google Play according to its rules.</li>
-      <li>Deleting your account or uninstalling the app does not cancel your Google Play subscription.</li>
-    </ul>
-
-    <h2>4. Family</h2>
-    <ul>
-      <li>Family 4 and Family 8 plans share Premium with members of one family or household. The seat count includes the family head.</li>
-      <li>The family head invites and removes members and is responsible for who is invited.</li>
-      <li>Family seats may not be sold or rented. If usage indicates abuse, the Family may be paused until the issue is resolved.</li>
-      <li>When a Family subscription ends or changes to an individual plan, members' Premium ends as well.</li>
-    </ul>
-
-    <h2>5. Acceptable use</h2>
-    <p>You may not use the app or our servers to break the law, disrupt or overload the service, try to access other people's accounts, or circumvent Premium and Family checks. We may suspend accounts that violate these terms.</p>
-
-    <h2>6. Limitations</h2>
-    <ul>
-      <li>Filtering depends on your rules and on Android's capabilities. We do not guarantee that every unwanted call or SMS is held back, and rules that are too broad may hold back calls or SMS you need. Check the log and quarantine regularly.</li>
-      <li>Emergency calls are not blocked by the app.</li>
-      <li>The app is provided "as is". To the extent permitted by law, Fate Studio is not liable for indirect losses resulting from calls or messages that were or were not held back. Our liability is limited to the subscription fees you paid in the last 12 months.</li>
-    </ul>
-
-    <h2>7. Law and changes</h2>
-    <ul>
-      <li>These terms are governed by the laws of the Republic of Indonesia. Your consumer rights under the laws of the country where you live remain unaffected.</li>
-      <li>Changes are published on this page with a new effective date. Material changes are also announced in the app.</li>
-      <li>Questions and complaints: <a href="mailto:support@fatestudio.id">support@fatestudio.id</a>.</li>
-    </ul>
-  </div>
 </main>
 <footer>
-  <div class="wrap">Zenoir Guard by Fate Studio · <a href="../privasi/"><span lang="id">Kebijakan privasi</span><span lang="en">Privacy policy</span></a> · <a href="../hapus-akun/"><span lang="id">Hapus akun</span><span lang="en">Delete account</span></a> · <a href="../ketentuan/"><span lang="id">Ketentuan layanan</span><span lang="en">Terms of service</span></a></div>
+  <div class="wrap">Zenoir Guard by Fate Studio · <a href="../privasi/">Kebijakan privasi</a> · <a href="../hapus-akun/">Hapus akun</a> · <a href="../ketentuan/">Ketentuan layanan</a></div>
 </footer>
 <script>
-  (function () {
-    var root = document.documentElement;
-    var buttons = document.querySelectorAll('[data-set-lang]');
-    function set(lang) {
-      root.setAttribute('data-lang', lang);
-      root.setAttribute('lang', lang);
-      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)); });
-      try { localStorage.setItem('zenoir-lang', lang); } catch (e) {}
-    }
-    buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.setLang); }); });
-    var saved = null;
-    var q = /[?&]lang=(id|en)\b/.exec(location.search);
-    try { saved = q ? q[1] : localStorage.getItem('zenoir-lang'); } catch (e) {}
-    set(saved || ((navigator.language || 'id').toLowerCase().indexOf('id') === 0 ? 'id' : 'en'));
-  })();
+  document.querySelectorAll('[data-set-lang]').forEach(function (a) {
+    a.addEventListener('click', function () { try { localStorage.setItem('zenoir-lang', a.dataset.setLang); } catch (e) {} });
+  });
 </script>
 </body>
 </html>
