@@ -124,7 +124,8 @@
     }
     buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.setLang); }); });
     var saved = null;
-    try { saved = localStorage.getItem('zenoir-lang'); } catch (e) {}
+    var q = /[?&]lang=(id|en)\b/.exec(location.search);
+    try { saved = q ? q[1] : localStorage.getItem('zenoir-lang'); } catch (e) {}
     set(saved || ((navigator.language || 'id').toLowerCase().indexOf('id') === 0 ? 'id' : 'en'));
   })();
 </script>
