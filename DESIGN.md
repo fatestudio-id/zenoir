@@ -53,6 +53,7 @@ Panduan desain untuk halaman depan Zenoir Guard + Z-Message (`docs/index.html`).
 ### Bentuk
 
 - Radius: kartu 1.25rem, panggung 2rem, pill 99px, HP 2.4rem.
+- Tabel fitur: centang Tamu/Basic putih, centang Premium hijau.
 - Tombol utama: pill, latar `--accent`, teks hitam, berat 700. Tombol kedua: gradasi CTA aplikasi `#DFE8FF` → `#FBE9F1` (`Theme.kt` `CtaGradientStart/End`), teks hitam.
   Ini satu-satunya pengecualian warna di luar simulasi, karena memang warna tombol di aplikasi.
 - Bayangan hanya pada HP dan kartu yang "melayang" di atas panggung.
@@ -73,7 +74,8 @@ Urutan tetap; tiap bagian: eyebrow → H2 → satu kalimat → ilustrasi.
 7. **Fitur lain**: grid kecil (tolak/bisukan, blokir dari kontak, log & statistik, CSV, cadangan aturan).
 8. **Gratis vs Premium**: tabel tiga kolom (Tamu, Basic, Premium) sesuai `AccountScreen.kt`.
    **Harga** (keputusan Fajar 2026-12-16): selama belum rilis produksi, harga hanya di FAQ "Berapa biaya aplikasinya?"
-   (`#harga`: Tamu dan Basic gratis, lalu harga Premium; dibuka otomatis oleh tautan "Lihat biaya"). Setelah rilis produksi, tampilkan kartu harga di samping tabel
+   (`#harga`: Tamu dan Basic gratis; Premium diperkenalkan sebagai fitur tambahan dengan harga bulanan
+   saja plus "lebih hemat dengan langganan tahunan", tanpa angka tahunan; dibuka otomatis oleh tautan "Lihat biaya"). Setelah rilis produksi, tampilkan kartu harga di samping tabel
    (templat ada di komentar HTML di bagian Premium). Setelah Family dibuka untuk semua, kartu dilengkapi Family 4
    dan Family 8.
 9. **Privasi**: tiga poin pendek.
