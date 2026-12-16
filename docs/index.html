@@ -256,7 +256,7 @@
   .card p { margin: 0; color: var(--muted); font-size: .95rem; }
 
   /* Paket */
-  .plans { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.25rem; align-items: stretch; }
+  .plans { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 52rem; margin: 0 auto; }
   .compare { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: .93rem; }
   .compare th, .compare td { padding: .8rem 1rem; text-align: center; border-bottom: 1px solid var(--line); }
   .compare th:first-child, .compare td:first-child { text-align: left; }
@@ -320,6 +320,10 @@
      gerak dikurangi; .play memutar animasi sekali, lalu elemen berhenti di keadaan akhir. */
   @media (prefers-reduced-motion: no-preference) {
     .js .replay { display: inline-flex; }
+    /* Putaran berulang: isi panggung memudar sebentar sebelum diputar dari awal; Jeda membekukan animasi */
+    .js [data-loop] > :not(.replay) { transition: opacity .45s ease; }
+    .js [data-loop].fading > :not(.replay) { opacity: 0; }
+    .js [data-loop].paused *, .js [data-loop].paused *::before { animation-play-state: paused !important; }
 
     /* Muncul saat scroll */
     .js .reveal { opacity: 0; translate: 0 24px; transition: opacity .6s var(--ease), translate .6s var(--ease);
@@ -513,7 +517,7 @@
           <span lang="en">Apps that only label callers still let the phone ring and cover your screen. Zenoir Guard rejects the call in milliseconds, before the first ring.</span>
         </p>
       </div>
-      <div class="stage game-stage" data-stage>
+      <div class="stage game-stage" data-stage data-loop="3800">
         <div class="game-grid" role="img" aria-label="Perbandingan: aplikasi yang hanya memberi label membiarkan panggilan spam menutup layar game; Zenoir Guard menolaknya tanpa mengganggu game / Comparison: a label-only app lets the spam call cover the game; Zenoir Guard rejects it without interrupting">
           <div class="game-col" aria-hidden="true">
             <span class="game-label bad"><span lang="id">Aplikasi yang hanya memberi label</span><span lang="en">Label-only caller ID</span></span>
@@ -548,7 +552,7 @@
             </div>
           </div>
         </div>
-        <button class="replay" type="button" data-replay><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><span lang="id">Putar ulang</span><span lang="en">Replay</span></button>
+        <button class="replay" type="button" data-toggle><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span class="l-pause"><span lang="id">Jeda</span><span lang="en">Pause</span></span><span class="l-play" hidden><span lang="id">Putar</span><span lang="en">Play</span></span></button>
       </div>
     </div>
   </section>
@@ -567,7 +571,7 @@
           <span lang="en">Spam numbers keep changing, but they share a prefix. Type it once, and every number in that range is rejected or silenced.</span>
         </p>
       </div>
-      <div class="stage prefix-stage" data-stage role="img" aria-label="Aturan prefix 0812345 menolak tiga panggilan spam, sementara kontak Ibu dengan awalan yang sama tetap lolos / The prefix rule 0812345 rejects three spam calls, while a contact with the same prefix still gets through">
+      <div class="stage prefix-stage" data-stage data-loop="4700" role="img" aria-label="Aturan prefix 0812345 menolak tiga panggilan spam, sementara kontak Ibu dengan awalan yang sama tetap lolos / The prefix rule 0812345 rejects three spam calls, while a contact with the same prefix still gets through">
         <div class="rule" aria-hidden="true">
           <span class="lbl"><span lang="id">Aturan baru</span><span lang="en">New rule</span></span>
           <div class="field num"><span class="typed">0812345</span><span class="rest">•••••</span></div>
@@ -584,7 +588,7 @@
           <div class="row contact" style="--i:2"><div class="av">I</div><div class="tx"><b><span lang="id">Ibu</span><span lang="en">Mom</span> · <span class="num">0812 3457 0001</span></b><small><span lang="id">Ada di kontak</span><span lang="en">In your contacts</span></small></div><span class="tag g"><span lang="id">Lolos</span><span lang="en">Allowed</span></span></div>
           <div class="row" style="--i:3"><div class="av">?</div><div class="tx"><b class="num">0812 3453 2210</b><small><span lang="id">Panggilan masuk · 21.40</span><span lang="en">Incoming · 9:40 PM</span></small></div><span class="tag r"><span lang="id">Ditolak</span><span lang="en">Rejected</span></span></div>
         </div>
-        <button class="replay" type="button" data-replay><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><span lang="id">Putar ulang</span><span lang="en">Replay</span></button>
+        <button class="replay" type="button" data-toggle><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span class="l-pause"><span lang="id">Jeda</span><span lang="en">Pause</span></span><span class="l-play" hidden><span lang="id">Putar</span><span lang="en">Play</span></span></button>
       </div>
       <ul class="points cols">
           <li class="reveal" style="--i:3"><span><b><span lang="id">Kontak tetap lolos.</span><span lang="en">Contacts always get through.</span></b>
@@ -611,7 +615,7 @@
           <span lang="en"><span class="nw">Z-Message</span> is the SMS app that comes with Zenoir Guard. Every incoming text is checked on your phone, offline, before you get a chance to tap its link.</span>
         </p>
       </div>
-      <div class="stage sms-stage" data-stage>
+      <div class="stage sms-stage" data-stage data-loop="4300">
         <div class="sms-grid" role="img" aria-label="SMS dari nomor pribadi yang mengaku Bank Contoh dengan tautan palsu ditandai sebagai kemungkinan penipuan, lalu dipindahkan ke Karantina / A text from a personal number pretending to be Bank Contoh with a fake link is flagged as a likely scam, then moved to Quarantine">
           <div class="phone zm" aria-hidden="true">
             <div class="screen">
@@ -643,7 +647,7 @@
           </ul>
         </div>
         <p class="stage-cap"><span lang="id">Juga dikenali: tautan pemendek, tautan ke file APK, dan alamat berupa angka IP.</span><span lang="en">Also caught: link shorteners, links to APK files, and bare IP addresses.</span></p>
-        <button class="replay" type="button" data-replay><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><span lang="id">Putar ulang</span><span lang="en">Replay</span></button>
+        <button class="replay" type="button" data-toggle><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span class="l-pause"><span lang="id">Jeda</span><span lang="en">Pause</span></span><span class="l-play" hidden><span lang="id">Putar</span><span lang="en">Play</span></span></button>
       </div>
       <ul class="points sms" style="max-width:46rem;margin:2.5rem auto 0">
         <li class="reveal"><span><b><span lang="id">Aplikasi SMS lengkap.</span><span lang="en">A complete SMS app.</span></b>
@@ -668,7 +672,7 @@
           <span lang="en">Unknown numbers that keep calling, or a cluster of numbers sharing a prefix, are picked up right away. Choose suggest mode (you approve) or automatic; automatic rules can always be undone.</span>
         </p>
       </div>
-      <div class="stage auto-stage" data-stage role="img" aria-label="Lima panggilan dari nomor berawalan 021 5000 memunculkan saran untuk memblokir prefix itu / Five calls from numbers starting with 021 5000 trigger a suggestion to block that prefix">
+      <div class="stage auto-stage" data-stage data-loop="4000" role="img" aria-label="Lima panggilan dari nomor berawalan 021 5000 memunculkan saran untuk memblokir prefix itu / Five calls from numbers starting with 021 5000 trigger a suggestion to block that prefix">
         <div class="calls" aria-hidden="true">
           <div class="row" style="--i:0"><div class="av">?</div><div class="tx"><b class="num">021 5000 1234</b><small><span lang="id">Senin</span><span lang="en">Monday</span></small></div></div>
           <div class="row" style="--i:1"><div class="av">?</div><div class="tx"><b class="num">021 5000 8890</b><small><span lang="id">Selasa</span><span lang="en">Tuesday</span></small></div></div>
@@ -684,7 +688,7 @@
           </div>
           <div class="done"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span lang="id">Aturan dibuat, bisa dibatalkan dari daftar aturan</span><span lang="en">Rule created, undo it anytime from your rules</span></div>
         </div>
-        <button class="replay" type="button" data-replay><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><span lang="id">Putar ulang</span><span lang="en">Replay</span></button>
+        <button class="replay" type="button" data-toggle><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span class="l-pause"><span lang="id">Jeda</span><span lang="en">Pause</span></span><span class="l-play" hidden><span lang="id">Putar</span><span lang="en">Play</span></span></button>
       </div>
     </div>
   </section>
@@ -724,7 +728,7 @@
       <div class="center">
         <span class="eyebrow reveal">Premium</span>
         <h2 class="reveal" style="--i:1"><span lang="id">Perlindungan dasar gratis. Premium untuk HP yang benar-benar tenang.</span><span lang="en">Core protection is free. Premium makes your phone truly quiet.</span></h2>
-        <p class="lede reveal" style="--i:2"><span lang="id">Tanpa akun pun semua perlindungan offline berjalan. Akun gratis menambah cadangan aturan.</span><span lang="en">Every offline protection works without an account. A free account adds rule backup.</span></p>
+        <p class="lede reveal" style="--i:2"><span lang="id">Tanpa akun pun semua perlindungan offline berjalan. Akun gratis menambah cadangan aturan. <a href="#harga">Lihat harga Premium</a>.</span><span lang="en">Every offline protection works without an account. A free account adds rule backup. <a href="#harga">See Premium pricing</a>.</span></p>
       </div>
       <div class="plans">
         <div class="compare-wrap reveal">
@@ -741,7 +745,9 @@
             </tbody>
           </table>
         </div>
-        <div class="price reveal" style="--i:1">
+        <!-- Kartu harga: tampilkan setelah rilis produksi; lengkapi dengan Family 4/8 setelah Family dibuka untuk semua
+             (DESIGN.md §3). Selama itu harga ada di FAQ #harga.
+        <div class="price reveal">
           <span class="name">Premium Solo</span>
           <div class="amt num">Rp19.990 <small><span lang="id">/bulan</span><span lang="en">/month</span></small></div>
           <div class="alt num"><span lang="id">atau Rp199.900/tahun</span><span lang="en">or Rp199,900/year</span></div>
@@ -752,6 +758,7 @@
           </ul>
           <p class="fine"><span lang="id">Dibayar lewat Google Play, batalkan kapan saja. Harga yang berlaku ditampilkan di aplikasi sebelum membeli.</span><span lang="en">Billed through Google Play, cancel anytime. The current price is shown in the app before you buy.</span></p>
         </div>
+        -->
       </div>
     </div>
   </section>
@@ -799,6 +806,10 @@
         <details>
           <summary><span lang="id">Apakah harus membuat akun?</span><span lang="en">Do I need an account?</span></summary>
           <p><span lang="id">Tidak. Tanpa akun semua perlindungan offline tetap berjalan. Akun (cukup kode dari email) dipakai untuk cadangan aturan dan Premium.</span><span lang="en">No. Every offline protection works without one. An account (just a code from your email) is used for rule backup and Premium.</span></p>
+        </details>
+        <details id="harga">
+          <summary><span lang="id">Berapa harga Premium?</span><span lang="en">How much is Premium?</span></summary>
+          <p><span lang="id">Premium Solo Rp19.990 per bulan atau Rp199.900 per tahun, dibayar lewat Google Play dan bisa dibatalkan kapan saja. Satu akun Premium berlaku untuk hingga 2 HP. Harga yang berlaku selalu ditampilkan di aplikasi sebelum membeli.</span><span lang="en">Premium Solo is Rp19,990 a month or Rp199,900 a year, billed through Google Play and cancellable anytime. One Premium account covers up to 2 phones. The current price is always shown in the app before you buy.</span></p>
         </details>
         <details>
           <summary><span lang="id">Kenapa <span class="nw">Z-Message</span> harus jadi aplikasi SMS default?</span><span lang="en">Why does <span class="nw">Z-Message</span> need to be the default SMS app?</span></summary>
@@ -869,6 +880,14 @@
     set(saved || ((navigator.language || 'id').toLowerCase().indexOf('id') === 0 ? 'id' : 'en'));
   })();
   (function () {
+    // Tautan ke #harga langsung membuka jawaban FAQ-nya.
+    var harga = document.getElementById('harga');
+    function open() { if (location.hash === '#harga') harga.open = true; }
+    document.querySelectorAll('a[href="#harga"]').forEach(function (a) { a.addEventListener('click', function () { harga.open = true; }); });
+    window.addEventListener('hashchange', open);
+    open();
+  })();
+  (function () {
     // Animasi (DESIGN.md §4): panggung diputar sekali saat terlihat; teks muncul saat di-scroll.
     var reveals = document.querySelectorAll('.reveal');
     var stages = document.querySelectorAll('[data-stage]');
@@ -883,18 +902,45 @@
       });
     }, { rootMargin: '0px 0px -10% 0px' });
     reveals.forEach(function (el) { revealIo.observe(el); });
+    // Panggung diputar saat terlihat. Panggung dengan data-loop diulang otomatis selama terlihat
+    // (jeda keadaan akhir HOLD ms), kecuali pengguna meminta gerak dikurangi atau menekan Jeda.
+    var HOLD = 3000, FADE = 450;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function restart(el) {
+      el.classList.remove('play');
+      void el.offsetWidth; // mulai ulang animasi CSS
+      el.classList.remove('fading');
+      el.classList.add('play');
+    }
+    function schedule(el) {
+      clearTimeout(el._t);
+      if (still || el._paused || !el._visible) return;
+      el._t = setTimeout(function () {
+        el.classList.add('fading');
+        el._t = setTimeout(function () { restart(el); schedule(el); }, FADE);
+      }, Number(el.dataset.loop) + HOLD);
+    }
     var stageIo = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('play'); stageIo.unobserve(e.target); }
+        var el = e.target;
+        el._visible = e.isIntersecting;
+        if (e.isIntersecting && !el.classList.contains('play')) el.classList.add('play');
+        if (!el.dataset.loop) { if (e.isIntersecting) stageIo.unobserve(el); return; }
+        if (e.isIntersecting) schedule(el); else clearTimeout(el._t);
       });
     }, { threshold: 0.35 });
     stages.forEach(function (el) { stageIo.observe(el); });
-    document.querySelectorAll('[data-replay]').forEach(function (b) {
+    document.querySelectorAll('[data-toggle]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var stage = b.closest('[data-stage]');
-        stage.classList.remove('play');
-        void stage.offsetWidth; // mulai ulang animasi CSS
-        stage.classList.add('play');
+        var el = b.closest('[data-stage]');
+        el._paused = !el._paused;
+        el.classList.toggle('paused', el._paused);
+        el.classList.remove('fading');
+        b.querySelector('.i-pause').hidden = el._paused;
+        b.querySelector('.l-pause').hidden = el._paused;
+        b.querySelector('.i-play').hidden = !el._paused;
+        b.querySelector('.l-play').hidden = !el._paused;
+        schedule(el);
       });
     });
   })();
