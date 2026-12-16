@@ -64,8 +64,9 @@
     border-radius: 99px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
   .btn-primary { background: var(--accent-fill); color: #000000; }
   .btn-primary:hover { filter: brightness(1.06); }
-  .btn-ghost { border-color: var(--line); color: var(--text); background: transparent; }
-  .btn-ghost:hover { background: var(--surface); }
+  /* Tombol kedua: gradasi CTA aplikasi (Theme.kt CtaGradientStart/End), teks hitam */
+  .btn-ghost { color: #000000; background: linear-gradient(135deg, #DFE8FF, #FBE9F1); border-color: rgba(0, 0, 0, .08); }
+  .btn-ghost:hover { filter: brightness(1.04) saturate(1.15); }
   .btn svg { width: 1.15rem; height: 1.15rem; }
 
   /* Hero */
@@ -307,8 +308,6 @@
     font-weight: 800; margin-bottom: .7rem; }
   .steps b { display: block; margin-bottom: .2rem; }
   .steps span { color: var(--on-stage-muted); font-size: .92rem; }
-  .join .btn-ghost { color: var(--on-stage); border-color: rgba(255, 255, 255, .2); }
-  .join .btn-ghost:hover { background: rgba(255, 255, 255, .06); }
 
   footer { border-top: 1px solid var(--line); padding: 2.5rem 0 3rem; color: var(--muted); font-size: .88rem; margin-top: 4rem; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
@@ -467,7 +466,7 @@
     <ul class="chips">
       <li><span lang="id">Diputuskan di HP</span><span lang="en">Decided on your phone</span></li>
       <li><span lang="id">Tanpa iklan &amp; pelacak</span><span lang="en">No ads or trackers</span></li>
-      <li><span lang="id">Teruji di HyperOS</span><span lang="en">Tested on HyperOS</span></li>
+      <li><span lang="id">Gratis, akun opsional</span><span lang="en">Free, account optional</span></li>
     </ul>
 
     <div class="stage hero-stage" data-stage role="img"
@@ -507,14 +506,14 @@
   <section class="block" id="fitur">
     <div class="wrap">
       <div class="center">
-        <span class="eyebrow reveal"><span lang="id">Main tenang</span><span lang="en">Play in peace</span></span>
+        <span class="eyebrow reveal"><span lang="id">Tanpa gangguan</span><span lang="en">No interruptions</span></span>
         <h2 class="reveal" style="--i:1">
-          <span lang="id">Game tidak lagi terpotong telepon spam</span>
-          <span lang="en">No more spam calls cutting into your game</span>
+          <span lang="id">Apa pun yang sedang Anda lakukan, telepon spam tidak menyela</span>
+          <span lang="en">Whatever you are doing, spam calls stay out of the way</span>
         </h2>
         <p class="lede reveal" style="--i:2">
-          <span lang="id">Aplikasi yang hanya memberi label tetap membiarkan HP berdering dan menutup layar. Zenoir Guard menolak panggilan dalam hitungan milidetik, sebelum dering pertama.</span>
-          <span lang="en">Apps that only label callers still let the phone ring and cover your screen. Zenoir Guard rejects the call in milliseconds, before the first ring.</span>
+          <span lang="id">Sedang rapat, menonton, belajar, atau main game: aplikasi yang hanya memberi label tetap membiarkan HP berdering dan menutup layar. Zenoir Guard menolak panggilan spam dalam hitungan milidetik, sebelum dering pertama.</span>
+          <span lang="en">In a meeting, watching, studying or gaming: apps that only label callers still let the phone ring and cover your screen. Zenoir Guard rejects spam calls in milliseconds, before the first ring.</span>
         </p>
       </div>
       <div class="stage game-stage" data-stage data-loop="3800">
@@ -715,8 +714,8 @@
         </div>
         <div class="card reveal" style="--i:3">
           <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 15-5-5 1.4-1.4 3.6 3.6 7.6-7.6L19.6 8z"/></svg></div>
-          <h3><span lang="id">Teruji di HyperOS</span><span lang="en">Tested on HyperOS</span></h3>
-          <p><span lang="id">Panduan penyiapan di aplikasi memastikan penyaringan tetap jalan setelah HP Xiaomi dimulai ulang.</span><span lang="en">An in-app setup guide keeps screening running after a Xiaomi phone restarts.</span></p>
+          <h3><span lang="id">Nomor tersembunyi</span><span lang="en">Hidden numbers</span></h3>
+          <p><span lang="id">Panggilan tanpa nomor (privat) bisa ditolak, dibisukan, atau dibiarkan, sesuai pilihan Anda.</span><span lang="en">Calls with no caller number (private) can be rejected, silenced or let through, your choice.</span></p>
         </div>
       </div>
     </div>
@@ -728,7 +727,7 @@
       <div class="center">
         <span class="eyebrow reveal">Premium</span>
         <h2 class="reveal" style="--i:1"><span lang="id">Perlindungan dasar gratis. Premium untuk HP yang benar-benar tenang.</span><span lang="en">Core protection is free. Premium makes your phone truly quiet.</span></h2>
-        <p class="lede reveal" style="--i:2"><span lang="id">Tanpa akun pun semua perlindungan offline berjalan. Akun gratis menambah cadangan aturan. <a href="#harga">Lihat harga Premium</a>.</span><span lang="en">Every offline protection works without an account. A free account adds rule backup. <a href="#harga">See Premium pricing</a>.</span></p>
+        <p class="lede reveal" style="--i:2"><span lang="id">Tanpa akun pun semua perlindungan offline berjalan. Akun gratis menambah cadangan aturan. <a href="#harga">Lihat biaya</a>.</span><span lang="en">Every offline protection works without an account. A free account adds rule backup. <a href="#harga">See pricing</a>.</span></p>
       </div>
       <div class="plans">
         <div class="compare-wrap reveal">
@@ -808,8 +807,8 @@
           <p><span lang="id">Tidak. Tanpa akun semua perlindungan offline tetap berjalan. Akun (cukup kode dari email) dipakai untuk cadangan aturan dan Premium.</span><span lang="en">No. Every offline protection works without one. An account (just a code from your email) is used for rule backup and Premium.</span></p>
         </details>
         <details id="harga">
-          <summary><span lang="id">Berapa harga Premium?</span><span lang="en">How much is Premium?</span></summary>
-          <p><span lang="id">Premium Solo Rp19.990 per bulan atau Rp199.900 per tahun, dibayar lewat Google Play dan bisa dibatalkan kapan saja. Satu akun Premium berlaku untuk hingga 2 HP. Harga yang berlaku selalu ditampilkan di aplikasi sebelum membeli.</span><span lang="en">Premium Solo is Rp19,990 a month or Rp199,900 a year, billed through Google Play and cancellable anytime. One Premium account covers up to 2 phones. The current price is always shown in the app before you buy.</span></p>
+          <summary><span lang="id">Berapa biaya aplikasinya?</span><span lang="en">How much does the app cost?</span></summary>
+          <p><span lang="id">Gratis. Semua perlindungan bisa dipakai tanpa akun (Tamu), dan akun Basic yang menambah cadangan aturan juga gratis. Premium Rp19.990 per bulan atau Rp199.900 per tahun, dibayar lewat Google Play dan bisa dibatalkan kapan saja; satu akun Premium berlaku untuk hingga 2 HP. Harga yang berlaku selalu ditampilkan di aplikasi sebelum membeli.</span><span lang="en">It's free. Every protection works without an account (Guest), and a Basic account, which adds rule backup, is free too. Premium is Rp19,990 a month or Rp199,900 a year, billed through Google Play and cancellable anytime; one Premium account covers up to 2 phones. The current price is always shown in the app before you buy.</span></p>
         </details>
         <details>
           <summary><span lang="id">Kenapa <span class="nw">Z-Message</span> harus jadi aplikasi SMS default?</span><span lang="en">Why does <span class="nw">Z-Message</span> need to be the default SMS app?</span></summary>
@@ -820,8 +819,8 @@
           <p><span lang="id">Nomor di kontak dan whitelist tidak pernah terkena aturan prefix. Setiap keputusan tercatat di Log beserta alasannya, dan aturannya bisa diubah langsung dari sana.</span><span lang="en">Numbers in your contacts and whitelist are never caught by prefix rules. Every decision is in the Log with its reason, and you can change the rule right from there.</span></p>
         </details>
         <details>
-          <summary><span lang="id">Apakah jalan di HP Xiaomi?</span><span lang="en">Does it work on Xiaomi phones?</span></summary>
-          <p><span lang="id">Ya, Zenoir Guard diuji di HyperOS. Ikuti panduan penyiapan di Beranda aplikasi (Autostart dan penghemat baterai) agar penyaringan tetap jalan setelah HP dimulai ulang.</span><span lang="en">Yes, Zenoir Guard is tested on HyperOS. Follow the setup guide on the app's Home screen (Autostart and battery saver) so screening keeps running after a restart.</span></p>
+          <summary><span lang="id">HP apa saja yang bisa memakai Zenoir Guard?</span><span lang="en">Which phones can use Zenoir Guard?</span></summary>
+          <p><span lang="id">Semua HP Android 10 atau lebih baru. Setelah dipasang dari Google Play, ketuk Aktifkan di Beranda dan jadikan Zenoir Guard aplikasi penyaring panggilan; aplikasi memandu setiap langkah yang dibutuhkan HP Anda.</span><span lang="en">Any Android phone running Android 10 or newer. After installing from Google Play, tap Activate on the Home screen and set Zenoir Guard as your call screening app; the app walks you through every step your phone needs.</span></p>
         </details>
         <details>
           <summary><span lang="id">Bisa dipakai di HP lain?</span><span lang="en">Can I use it on another phone?</span></summary>
