@@ -13,7 +13,9 @@ Panduan desain untuk halaman depan Zenoir Guard + Z-Message (`docs/index.html`).
    (mis. Family) tidak ditampilkan sampai dibuka untuk semua.
 4. **Jujur dan tanpa merek pihak ketiga.** Contoh bank memakai nama fiktif "Bank Contoh"; nomor telepon fiktif;
    aplikasi pesaing tidak disebut ("pemblokir biasa"). Klaim harus sesuai perilaku aplikasi.
-5. **Tanpa pelacak.** Tidak ada CDN pihak ketiga, font eksternal, atau analitik. Semua aset di `docs/`.
+5. **Siap untuk semua Android.** Jangan menonjolkan merek HP atau OS tertentu (mis. HyperOS); cukup "Android 10
+   atau lebih baru". Panduan khusus merek HP ada di dalam aplikasi.
+6. **Tanpa pelacak.** Tidak ada CDN pihak ketiga, font eksternal, atau analitik. Semua aset di `docs/`.
 
 ## 2. Identitas visual
 
@@ -51,7 +53,8 @@ Panduan desain untuk halaman depan Zenoir Guard + Z-Message (`docs/index.html`).
 ### Bentuk
 
 - Radius: kartu 1.25rem, panggung 2rem, pill 99px, HP 2.4rem.
-- Tombol utama: pill, latar `--accent`, teks hitam, berat 700. Tombol kedua: outline `--line`.
+- Tombol utama: pill, latar `--accent`, teks hitam, berat 700. Tombol kedua: gradasi CTA aplikasi `#DFE8FF` → `#FBE9F1` (`Theme.kt` `CtaGradientStart/End`), teks hitam.
+  Ini satu-satunya pengecualian warna di luar simulasi, karena memang warna tombol di aplikasi.
 - Bayangan hanya pada HP dan kartu yang "melayang" di atas panggung.
 
 ## 3. Struktur halaman
@@ -62,14 +65,15 @@ Urutan tetap; tiap bagian: eyebrow → H2 → satu kalimat → ilustrasi.
    latar semi-transparan dengan blur.
 2. **Hero**: H1 manfaat, satu kalimat, tombol "Ikut uji coba" + meta (Android 10+, gratis, Premium opsional),
    dua HP (Zenoir Guard dan Z-Message) di panggung.
-3. **MAIN TENANG**: skenario game (pemblokir biasa vs Zenoir Guard).
+3. **TANPA GANGGUAN**: narasi umum (rapat, menonton, belajar, main game) dengan contoh skenario game
+   (pemblokir biasa vs Zenoir Guard).
 4. **SATU PREFIX**: satu aturan menangkap satu rentang; kontak tetap lolos.
 5. **SMS PALSU**: SMS mengaku bank → peringatan Z-Message → karantina (Premium).
 6. **OTOMATIS**: deteksi nomor berulang dan kelompok prefix → saran aturan.
 7. **Fitur lain**: grid kecil (tolak/bisukan, blokir dari kontak, log & statistik, CSV, cadangan aturan).
 8. **Gratis vs Premium**: tabel tiga kolom (Tamu, Basic, Premium) sesuai `AccountScreen.kt`.
-   **Harga** (keputusan Fajar 2026-12-16): selama belum rilis produksi, harga hanya di FAQ (`#harga`, dibuka
-   otomatis oleh tautan "Lihat harga Premium"). Setelah rilis produksi, tampilkan kartu harga di samping tabel
+   **Harga** (keputusan Fajar 2026-12-16): selama belum rilis produksi, harga hanya di FAQ "Berapa biaya aplikasinya?"
+   (`#harga`: Tamu dan Basic gratis, lalu harga Premium; dibuka otomatis oleh tautan "Lihat biaya"). Setelah rilis produksi, tampilkan kartu harga di samping tabel
    (templat ada di komentar HTML di bagian Premium). Setelah Family dibuka untuk semua, kartu dilengkapi Family 4
    dan Family 8.
 9. **Privasi**: tiga poin pendek.
