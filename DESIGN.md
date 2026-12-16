@@ -67,7 +67,11 @@ Urutan tetap; tiap bagian: eyebrow → H2 → satu kalimat → ilustrasi.
 5. **SMS PALSU**: SMS mengaku bank → peringatan Z-Message → karantina (Premium).
 6. **OTOMATIS**: deteksi nomor berulang dan kelompok prefix → saran aturan.
 7. **Fitur lain**: grid kecil (tolak/bisukan, blokir dari kontak, log & statistik, CSV, cadangan aturan).
-8. **Gratis vs Premium**: tabel tiga kolom (Tamu, Basic, Premium) sesuai `AccountScreen.kt`, harga Solo.
+8. **Gratis vs Premium**: tabel tiga kolom (Tamu, Basic, Premium) sesuai `AccountScreen.kt`.
+   **Harga** (keputusan Fajar 2026-12-16): selama belum rilis produksi, harga hanya di FAQ (`#harga`, dibuka
+   otomatis oleh tautan "Lihat harga Premium"). Setelah rilis produksi, tampilkan kartu harga di samping tabel
+   (templat ada di komentar HTML di bagian Premium). Setelah Family dibuka untuk semua, kartu dilengkapi Family 4
+   dan Family 8.
 9. **Privasi**: tiga poin pendek.
 10. **FAQ**: `<details>` asli.
 11. **Ikut uji coba**: langkah bergabung ke pengujian tertutup (Google Group → opt-in Play → pakai 14 hari).
@@ -76,14 +80,17 @@ Urutan tetap; tiap bagian: eyebrow → H2 → satu kalimat → ilustrasi.
 
 ## 4. Animasi
 
-- **Pemicu**: satu `IntersectionObserver` menambah kelas `.play` saat panggung ≥ 35% terlihat. Animasi CSS
-  (keyframes) berjalan **sekali** lalu berhenti di keadaan akhir; tombol kecil "Putar ulang" mengulanginya.
-  Tidak ada animasi berulang tanpa henti di panggung (WCAG 2.2.2).
+- **Pemicu**: `IntersectionObserver` menambah kelas `.play` saat panggung ≥ 35% terlihat. Animasi CSS
+  (keyframes) berjalan sampai keadaan akhir.
+- **Putar ulang otomatis** (keputusan Fajar 2026-12-16): panggung dengan `data-loop="<durasi ms>"` diulang selama
+  terlihat: keadaan akhir ditahan 3 detik, isi memudar 0,45 detik, lalu diputar dari awal. Berhenti saat keluar
+  layar. Hero tidak diulang. Setiap panggung yang diulang wajib punya tombol **Jeda/Putar** (WCAG 2.2.2); Jeda
+  membekukan animasi (`animation-play-state: paused`) dan menghentikan putaran.
 - **Muncul saat scroll** (eyebrow, judul, kartu): `opacity` + `translate`, 600ms, `cubic-bezier(.2,.7,.2,1)`,
   bertahap lewat `--i` (indeks anak) × 70ms.
 - **Hanya `opacity`, `transform`/`translate`/`scale`, dan `clip-path`** agar tetap di compositor.
 - **Gerak dikurangi**: semua animasi hanya di dalam `@media (prefers-reduced-motion: no-preference)`.
-  Tanpa itu, elemen langsung tampil di keadaan akhir dan tombol "Putar ulang" disembunyikan.
+  Tanpa itu, elemen langsung tampil di keadaan akhir, tidak ada putaran ulang, dan tombol Jeda disembunyikan.
 - **Tanpa JavaScript**: semua konten tampil di keadaan akhir (kelas `js` di `<html>` yang mengaktifkan
   keadaan awal tersembunyi).
 - Tidak ada kedipan lebih dari tiga kali per detik. Getar dering: `rotate` kecil (±3°), maksimal 1,2 detik.
