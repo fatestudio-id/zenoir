@@ -17,27 +17,25 @@ Panduan desain untuk halaman depan Zenoir Guard + Z-Message (`docs/index.html`).
 
 ## 2. Identitas visual
 
-- Suasana: **malam yang tenang**. Bagian skenario memakai panggung navy gelap (HP yang tenang di malam hari);
-  bagian teks memakai latar krem terang (tema terang) atau navy (tema gelap).
-- Warna studio: navy `#11132A`, krem `#F5F1E8`, aksen `#FF8A5B`. Aksen Z-Message: `#00BB77`.
-- Logo: `docs/icon.svg` (tema gelap) dan `docs/glyph-black.svg` (tema terang); jangan diubah.
+- Suasana: **sama dengan aplikasi**. Latar hitam pekat seperti tema gelap Zenoir Guard dan Z-Message, satu warna
+  aksen hijau `#00BB77`. Situs selalu gelap (tidak mengikuti tema sistem).
+- Warna lain hanya boleh muncul **di dalam simulasi** (panggung skenario): adegan game, peringatan merah
+  penipuan, label kuning "Bisukan", dan sejenisnya. Di luar panggung hanya hitam, abu-abu, putih, dan hijau.
+- Mockup HP memakai warna aplikasi: layar `#000000`, baris `#121212`, angka dan judul Z-Message hijau.
+- Logo: `docs/icon.svg`, selalu ditampilkan putih (`filter: brightness(0) invert(1)`); jangan diubah berkasnya.
 
 ### Token warna
 
-| Token | Terang | Gelap | Pakai untuk |
-|---|---|---|---|
-| `--bg` | `#F5F1E8` | `#0B0D1E` | latar halaman |
-| `--surface` | `#FFFDF8` | `#151833` | kartu, tabel |
-| `--text` | `#11132A` | `#F3F1EA` | teks utama |
-| `--muted` | `#5C5E73` | `#A3A5BC` | teks pendukung |
-| `--line` | `#E4DECF` | `#262A4D` | garis dan border |
-| `--accent` | `#E8693A` | `#FF8A5B` | tautan, label bagian, sorotan (oranye studio; versi terang lebih gelap agar kontras ≥ 4.5:1) |
-| `--sms` | `#008F5C` | `#00BB77` | semua hal tentang Z-Message |
-| `--danger` | `#D93A49` | `#FF5C6C` | panggilan ditolak, peringatan penipuan |
-| `--ok` | `#1E8E3E` | `#5FD38A` | kontak aman, lolos |
-| `--stage` | `#11132A` | `#070816` | panggung skenario (selalu gelap di dua tema) |
-
-Teks di atas `--stage` selalu terang (`#F3F1EA`), apa pun temanya.
+| Token | Nilai | Pakai untuk |
+|---|---|---|
+| `--bg` | `#000000` | latar halaman |
+| `--surface` | `#121212` | kartu, tabel |
+| `--text` | `#F3F5F7` | teks utama |
+| `--muted` | `#8A8A8A` | teks pendukung |
+| `--line` | `#262626` | garis, border panggung dan kartu |
+| `--accent` | `#00BB77` | satu-satunya aksen: tombol utama (teks hitam), label bagian, tautan, centang |
+| `--danger` | `#FF5C6C` | hanya di simulasi: panggilan ditolak, peringatan penipuan |
+| `--stage` | `#0B0B0B` | panggung skenario, dengan garis `--line` dan cahaya hijau lembut |
 
 ### Tipografi
 
@@ -46,15 +44,14 @@ Teks di atas `--stage` selalu terang (`#F3F1EA`), apa pun temanya.
 - H1: `clamp(2.4rem, 6vw, 4.2rem)`, berat 700, `letter-spacing: -.03em`, `line-height: 1.05`.
 - H2: `clamp(1.9rem, 4.2vw, 3rem)`, berat 700, dua baris pendek (pakai `<br>` hanya di desktop bila perlu;
   `text-wrap: balance`).
-- Label bagian (eyebrow): 0.78rem, huruf kapital, `letter-spacing: .14em`, warna `--accent` (atau `--sms`
-  untuk bagian SMS).
+- Label bagian (eyebrow): 0.78rem, huruf kapital, `letter-spacing: .14em`, warna `--accent`.
 - Isi: 1.05–1.15rem, `line-height: 1.6`, `--muted`, lebar maksimal 34rem.
 - Angka dan nomor telepon di mockup: `font-variant-numeric: tabular-nums`.
 
 ### Bentuk
 
 - Radius: kartu 1.25rem, panggung 2rem, pill 99px, HP 2.4rem.
-- Tombol utama: pill, latar `--accent`, teks navy `#11132A`, berat 700. Tombol kedua: outline `--line`.
+- Tombol utama: pill, latar `--accent`, teks hitam, berat 700. Tombol kedua: outline `--line`.
 - Bayangan hanya pada HP dan kartu yang "melayang" di atas panggung.
 
 ## 3. Struktur halaman
@@ -107,5 +104,5 @@ Urutan tetap; tiap bagian: eyebrow → H2 → satu kalimat → ilustrasi.
 ## 7. Responsif dan aksesibilitas
 
 - Diuji di 390 px (HP) dan 1440 px. Tidak ada gulir horizontal.
-- Kontras teks ≥ 4.5:1 di dua tema. Fokus terlihat (`:focus-visible` outline 2px `--accent`).
+- Kontras teks ≥ 4.5:1. Fokus terlihat (`:focus-visible` outline 2px `--accent`).
 - Target sentuh ≥ 44px. Navigasi header disembunyikan di HP kecuali tombol bahasa; bagian dijangkau dengan scroll.
