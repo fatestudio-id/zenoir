@@ -3,138 +3,423 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zenoir Guard: blokir panggilan spam, offline first</title>
-<meta name="description" content="Zenoir Guard memblokir panggilan spam di Android berdasarkan prefix, nomor persis, atau semua non-kontak. Offline first: setiap keputusan diambil di HP berdasarkan aturan Anda.">
+<title>Zenoir Guard: telepon dan SMS spam berhenti sebelum mengganggu</title>
+<meta name="description" content="Zenoir Guard menolak panggilan spam sebelum berdering, dan Z-Message memperingatkan SMS penipuan yang mengaku bank. Semua diputuskan di HP Anda, tanpa iklan dan pelacak.">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F5F1E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0D1E" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js');</script>
 <style>
+  /* Panduan: ../DESIGN.md */
+  @font-face {
+    font-family: "Plus Jakarta Sans"; src: url("fonts/plus-jakarta-sans.woff2") format("woff2");
+    font-weight: 200 800; font-style: normal; font-display: swap;
+  }
   :root {
-    --bg: #ffffff; --surface: #fafafa; --text: #000000; --muted: #737373; --line: #dbdbdb;
-    --accent: #000000; --accent-2: #262626; --accent-text: #ffffff; --soft: #efefef;
-    --red: #ed4956; --red-soft: #fdecee; --amber: #b26a00; --amber-soft: #fff1d6; --green: #1e8e3e; --green-soft: #e6f4ea;
-    --phone: #000000; --hero-a: #262626; --hero-b: #000000; --shadow: rgba(0, 0, 0, .18);
+    --bg: #F5F1E8; --surface: #FFFDF8; --text: #11132A; --muted: #5C5E73; --line: #E4DECF;
+    --accent: #C4501F; --accent-fill: #FF8A5B; --sms: #008F5C; --danger: #D93A49; --ok: #1E8E3E;
+    --stage: #11132A; --on-stage: #F3F1EA; --on-stage-muted: #A3A5BC;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --radius: 1.25rem;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #000000; --surface: #101010; --text: #f3f5f7; --muted: #8a8a8a; --line: #262626;
-      --accent: #ffffff; --accent-2: #d9d9d9; --accent-text: #000000; --soft: #1e1e1e;
-      --red: #ff3040; --red-soft: #2a1013; --amber: #fdd663; --amber-soft: #2a2414; --green: #7bd88f; --green-soft: #12261a;
-      --phone: #1e1e1e; --hero-a: #2a2a2a; --hero-b: #181818; --shadow: rgba(255, 255, 255, .06);
+      --bg: #0B0D1E; --surface: #151833; --text: #F3F1EA; --muted: #A3A5BC; --line: #262A4D;
+      --accent: #FF8A5B; --sms: #00BB77; --danger: #FF5C6C; --ok: #5FD38A; --stage: #070816;
     }
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6;
-    font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased;
+    font-family: "Plus Jakarta Sans", system-ui, "Segoe UI", Roboto, sans-serif; }
   html[data-lang="id"] [lang="en"], html[data-lang="en"] [lang="id"] { display: none !important; }
   a { color: var(--accent); }
-  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
-  header { border-bottom: 1px solid var(--line); background: var(--surface); }
-  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 3.5rem; gap: 1rem; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: .3rem; }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
+  .num { font-variant-numeric: tabular-nums; }
+  .nw { white-space: nowrap; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 4rem; gap: 1rem; }
   .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--text); text-decoration: none; }
-  .brand svg { width: 1.7rem; height: 1.7rem; }
-  nav { display: flex; align-items: center; gap: 1.25rem; font-size: .95rem; }
-  nav a { color: var(--muted); text-decoration: none; }
+  .brand img { width: 1.8rem; height: 1.8rem; }
+  nav { display: flex; align-items: center; gap: 1.5rem; font-size: .95rem; }
+  nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
   nav a:hover { color: var(--text); }
-  .lang { display: flex; }
-  .lang button { font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 1px solid var(--line);
-    padding: .15rem .6rem; cursor: pointer; }
-  .lang button:first-child { border-radius: 99px 0 0 99px; }
-  .lang button:last-child { border-radius: 0 99px 99px 0; border-left: 0; }
-  .lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 99px; padding: .2rem; }
+  .lang button { font: inherit; font-size: .8rem; font-weight: 600; color: var(--muted); background: none; border: 0;
+    min-width: 2.75rem; min-height: 2.25rem; border-radius: 99px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 
-  .hero { padding-block: 3.5rem 3rem; display: grid; grid-template-columns: 1.15fr .85fr; gap: 3rem; align-items: center; }
-  h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.15; margin: 0 0 1rem; letter-spacing: -.02em; }
-  .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 1.75rem; max-width: 32rem; }
-  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.25rem; }
-  .btn { display: inline-flex; align-items: center; gap: .55rem; background: linear-gradient(135deg, #dfe8ff, #fbe9f1); color: #000000; font-weight: 600;
-    text-decoration: none; padding: .8rem 1.4rem; border-radius: 99px; border: 1px solid rgba(0, 0, 0, .08); }
-  .btn:hover { filter: brightness(1.04) saturate(1.15); }
-  .btn svg { width: 1.2rem; height: 1.2rem; }
-  dialog.soon { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); color: var(--text);
-    padding: 1.5rem; max-width: 26rem; width: calc(100% - 2rem); }
-  dialog.soon::backdrop { background: rgba(0, 0, 0, .5); }
-  dialog.soon h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
-  dialog.soon p { margin: 0 0 1.25rem; color: var(--muted); }
-  dialog.soon button { font: inherit; font-weight: 600; border: 1px solid var(--accent); background: var(--accent);
-    color: var(--accent-text); border-radius: 99px; padding: .5rem 1.2rem; cursor: pointer; }
-  .meta { font-size: .9rem; color: var(--muted); }
-  .badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; padding: 0; list-style: none; }
-  .badges li { font-size: .85rem; padding: .25rem .75rem; border-radius: 99px; background: var(--soft); color: var(--text); }
+  /* Tipografi */
+  h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05; letter-spacing: -.035em; margin: 0 0 1.25rem; font-weight: 750; text-wrap: balance; }
+  h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.1; letter-spacing: -.03em; margin: 0 0 1rem; font-weight: 720; text-wrap: balance; }
+  h3 { font-size: 1.1rem; margin: 0 0 .35rem; letter-spacing: -.01em; }
+  .eyebrow { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+  .eyebrow.sms { color: var(--sms); }
+  .lede { font-size: clamp(1.05rem, 1.6vw, 1.2rem); color: var(--muted); max-width: 34rem; margin: 0 0 2rem; text-wrap: pretty; }
+  .center { text-align: center; }
+  .center .lede { margin-inline: auto; }
 
-  /* Tema contoh tampilan (hanya mockup HP + header, bukan seluruh web) */
-  html[data-demo="light"] .phone {
-    --bg: #ffffff; --surface: #f5f5f5; --text: #000000; --muted: #737373; --soft: #ececec; --accent: #00bb77;
-    --red: #ed4956; --red-soft: #fdecee; --amber: #b26a00; --amber-soft: #fff1d6; --green: #1e8e3e; --green-soft: #e6f4ea;
-    --phone: #e9e9ee; --hero-a: #262626; --hero-b: #000000; color: var(--text);
-  }
-  html[data-demo="dark"] .phone {
-    --bg: #000000; --surface: #121212; --text: #f3f5f7; --muted: #8a8a8a; --soft: #1e1e1e; --accent: #00bb77;
-    --red: #ff3040; --red-soft: #2a1013; --amber: #fdd663; --amber-soft: #2a2414; --green: #7bd88f; --green-soft: #12261a;
-    --phone: #1e1e1e; --hero-a: #2a2a2a; --hero-b: #181818; color: var(--text);
-  }
-  html[data-demo="light"] header { background: linear-gradient(135deg, #dfe8ff, #fbe9f1); border-bottom-color: rgba(0, 0, 0, .08); }
-  html[data-demo="light"] header .brand { color: #000000; }
-  html[data-demo="light"] header nav a { color: #333333; }
-  html[data-demo="light"] header nav a:hover { color: #000000; }
-  html[data-demo="light"] header .lang button { color: #333333; border-color: rgba(0, 0, 0, .25); }
-  html[data-demo="light"] header .lang button[aria-pressed="true"] { background: #000000; color: #ffffff; border-color: #000000; }
-  .demo { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-  .demo-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: .2rem; gap: .2rem; }
-  .demo-toggle button { font: inherit; font-size: .85rem; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem;
-    padding: .3rem .9rem; border: 0; border-radius: 99px; background: none; color: var(--muted); cursor: pointer; }
-  .demo-toggle button svg { width: 1rem; height: 1rem; }
-  .demo-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+  /* Tombol */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .75rem 1.5rem;
+    border-radius: 99px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+  .btn-primary { background: var(--accent-fill); color: #11132A; }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-ghost { border-color: var(--line); color: var(--text); background: transparent; }
+  .btn-ghost:hover { background: var(--surface); }
+  .btn svg { width: 1.15rem; height: 1.15rem; }
 
-  /* Mockup HP (ilustrasi, bukan tangkapan layar) */
-  .phone { width: 100%; max-width: 19rem; margin-inline: auto; aspect-ratio: 9 / 18.5; background: var(--phone);
-    border-radius: 2.4rem; padding: .7rem; box-shadow: 0 30px 70px var(--shadow); }
-  .screen { height: 100%; border-radius: 1.8rem; background: var(--bg); padding: 1.3rem .9rem; display: flex; flex-direction: column; gap: .6rem;
-    overflow: hidden; font-size: .78rem; }
-  .screen h4 { margin: 0; font-size: 1.15rem; }
-  .screen .s-sub { color: var(--muted); margin-top: -.45rem; font-size: .72rem; }
-  .s-hero { border-radius: 1rem; padding: .9rem; color: #fff; display: flex; gap: .7rem; align-items: center;
-    background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); }
-  .s-hero svg { width: 2.2rem; height: 2.2rem; flex: none; }
-  .s-hero b { display: block; font-size: .95rem; }
-  .s-hero span { opacity: .9; font-size: .7rem; }
-  .s-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-  .s-tile { background: var(--surface); border-radius: .9rem; padding: .6rem .7rem; }
-  .s-tile b { display: block; font-size: 1.3rem; color: var(--accent); line-height: 1.2; }
-  .s-tile span { color: var(--muted); font-size: .7rem; }
-  .s-row { background: var(--surface); border-radius: .9rem; padding: .55rem .7rem; display: flex; align-items: center; gap: .6rem; }
-  .s-ic { width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--soft); display: grid; place-items: center; color: var(--accent);
-    font-weight: 700; flex: none; }
-  .s-row > div:not(.s-ic) { flex: 1; min-width: 0; }
-  .s-row b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .s-row b { display: block; font-size: .8rem; }
-  .s-row small { color: var(--muted); font-size: .66rem; }
-  .chip { font-size: .62rem; padding: .1rem .5rem; border-radius: 99px; font-weight: 600; }
-  .chip.r { background: var(--red-soft); color: var(--red); }
-  .chip.a { background: var(--amber-soft); color: var(--amber); }
-  .chip.g { background: var(--green-soft); color: var(--green); }
+  /* Hero */
+  .hero { padding-block: clamp(3rem, 8vw, 6rem) 2rem; text-align: center; }
+  .hero .lede { margin-inline: auto; }
+  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+  .meta { margin-top: 1rem; font-size: .9rem; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; list-style: none; padding: 0; margin: 1.5rem 0 0; }
+  .chips li { font-size: .82rem; font-weight: 600; padding: .35rem .85rem; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
 
-  section { padding: 3rem 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 1.6rem; margin: 0 0 .5rem; letter-spacing: -.01em; }
-  .sub { color: var(--muted); margin: 0 0 2rem; max-width: 42rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; }
-  .card h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+  /* Panggung skenario: selalu gelap */
+  .stage { position: relative; background: var(--stage); color: var(--on-stage); border-radius: 2rem; overflow: hidden;
+    padding: clamp(1.5rem, 4vw, 3.5rem); isolation: isolate; }
+  .stage::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(60% 50% at 50% 0%, rgba(255, 138, 91, .18), transparent 70%),
+      radial-gradient(40% 40% at 90% 100%, rgba(0, 187, 119, .12), transparent 70%); }
+  .stage.sms-stage::before { background: radial-gradient(60% 50% at 50% 0%, rgba(0, 187, 119, .2), transparent 70%),
+      radial-gradient(40% 40% at 0% 100%, rgba(255, 92, 108, .12), transparent 70%); }
+  @media (prefers-color-scheme: dark) { .stage, .price, .join { box-shadow: inset 0 0 0 1px var(--line); } }
+  .stage-cap { font-size: .9rem; color: var(--on-stage-muted); text-align: center; margin: 1rem 0 0; }
+  .stage-cap b { color: var(--on-stage); }
+  .stage[data-stage]:not(.hero-stage) { padding-bottom: 4.5rem; }
+  .replay { position: absolute; right: 1rem; bottom: 1rem; display: none; align-items: center; gap: .4rem; font: inherit; font-size: .8rem;
+    font-weight: 600; color: var(--on-stage-muted); background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 99px; padding: .45rem .9rem; min-height: 2.25rem; cursor: pointer; }
+  .replay:hover { color: var(--on-stage); }
+  .replay svg { width: .95rem; height: .95rem; }
+
+  /* Bagian */
+  section.block { padding-block: clamp(4rem, 9vw, 7rem); }
+  .split { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .split.flip { grid-template-columns: 1.1fr .9fr; }
+  .split.flip > .text { order: 2; }
+  .points { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+  .points li { display: flex; gap: .75rem; color: var(--muted); }
+  .points li::before { content: ""; flex: none; width: .55rem; height: .55rem; margin-top: .6rem; border-radius: 50%; background: var(--accent-fill); }
+  .points.sms li::before { background: var(--sms); }
+  .points b { color: var(--text); font-weight: 650; }
+  .points.cols { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2.5rem; }
+
+  /* HP */
+  .phone { --w: 16.5rem; width: var(--w); aspect-ratio: 9 / 19; background: #1C1F3A; border-radius: 2.4rem; padding: .55rem;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .08); flex: none; }
+  .screen { text-align: left; position: relative; height: 100%; border-radius: 1.9rem; background: #0E1024; overflow: hidden; color: #F3F1EA;
+    font-size: .74rem; padding: 1.6rem .8rem .8rem; display: flex; flex-direction: column; gap: .5rem; }
+  .screen::before { content: ""; position: absolute; top: .55rem; left: 50%; width: .55rem; height: .55rem; margin-left: -.275rem;
+    border-radius: 50%; background: #000; }
+  .app-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
+  .app-sub { color: #9A9CB5; font-size: .68rem; margin-top: -.4rem; }
+  .row { display: flex; align-items: center; gap: .55rem; background: #181B36; border-radius: .9rem; padding: .5rem .6rem; }
+  .row .av { width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center; flex: none;
+    background: #262A4D; color: #F3F1EA; font-weight: 700; font-size: .7rem; }
+  .row .tx { flex: 1; min-width: 0; }
+  .row .tx b { display: block; font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .tx small { display: block; color: #9A9CB5; font-size: .64rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { font-size: .6rem; font-weight: 700; padding: .12rem .5rem; border-radius: 99px; white-space: nowrap; }
+  .tag.r { background: rgba(255, 92, 108, .16); color: #FF7E8B; }
+  .tag.a { background: rgba(253, 214, 99, .14); color: #FDD663; }
+  .tag.g { background: rgba(95, 211, 138, .15); color: #6FDC97; }
+  .tag.q { background: rgba(0, 187, 119, .16); color: #2FD394; }
+  .shield { display: flex; gap: .6rem; align-items: center; border-radius: .9rem; padding: .7rem; background: linear-gradient(135deg, #FF8A5B, #E8693A); color: #11132A; }
+  .shield svg { width: 1.9rem; height: 1.9rem; flex: none; }
+  .shield b { display: block; font-size: .85rem; }
+  .shield span { font-size: .66rem; opacity: .85; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+  .tile { background: #181B36; border-radius: .9rem; padding: .5rem .6rem; }
+  .tile b { display: block; font-size: 1.2rem; line-height: 1.2; color: #FF8A5B; }
+  .tile span { color: #9A9CB5; font-size: .64rem; }
+  .zm .app-title { color: #2FD394; }
+
+  .hero-stage { margin-top: 3rem; display: flex; justify-content: center; align-items: flex-end; gap: clamp(1rem, 4vw, 3rem); padding-bottom: 0; }
+  .hero-stage .phone { margin-bottom: -3rem; }
+  .hero-stage .phone + .phone { --w: 15rem; }
+
+  /* Skenario 1: game */
+  .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
+  .game-col { display: flex; flex-direction: column; align-items: center; gap: .9rem; }
+  .game-label { font-size: .85rem; font-weight: 700; letter-spacing: .02em; }
+  .game-label.bad { color: #FF7E8B; }
+  .game-label.good { color: #FF8A5B; }
+  .land { width: 100%; max-width: 26rem; aspect-ratio: 19 / 9; background: #1C1F3A; border-radius: 1.8rem; padding: .45rem;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .game { position: relative; height: 100%; border-radius: 1.4rem; overflow: hidden;
+    background: linear-gradient(180deg, #3A2F6B 0%, #8A4C7A 45%, #F09A6B 62%, #2B2540 62.5%); }
+  .sun { position: absolute; left: 50%; top: 30%; width: 22%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+    background: radial-gradient(circle, #FFD08A, #FF8A5B); opacity: .9; }
+  .road { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: #1A1730;
+    clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); overflow: hidden; }
+  .lanes { position: absolute; left: 50%; top: -100%; width: 3%; height: 300%; translate: -50% 0;
+    background: repeating-linear-gradient(180deg, #F3F1EA 0 14%, transparent 14% 28%); opacity: .7; }
+  .car { position: absolute; left: 50%; bottom: 7%; width: 16%; aspect-ratio: 1.6; translate: -50% 0; border-radius: .5rem .5rem .35rem .35rem;
+    background: linear-gradient(180deg, #FF8A5B 0 55%, #C4501F 55%); box-shadow: 0 6px 0 #0B0D1E; }
+  .car::before { content: ""; position: absolute; left: 18%; right: 18%; top: 14%; height: 26%; border-radius: .25rem; background: #2B2540; }
+  .hud { position: absolute; left: 4%; top: 7%; font-size: clamp(.55rem, 1.4vw, .72rem); font-weight: 800; letter-spacing: .08em; color: #FFF; opacity: .9; }
+  .hud.r { left: auto; right: 4%; }
+  .call { position: absolute; left: 6%; right: 6%; top: 6%; display: flex; align-items: center; gap: .6rem; padding: .6rem .75rem;
+    border-radius: 1rem; background: rgba(20, 22, 45, .96); box-shadow: 0 12px 30px rgba(0, 0, 0, .5); color: #F3F1EA; }
+  .call .av { width: 2rem; height: 2rem; border-radius: 50%; background: #3A3E66; display: grid; place-items: center; flex: none; }
+  .call .av svg { width: 1rem; height: 1rem; }
+  .call .tx { flex: 1; min-width: 0; font-size: clamp(.6rem, 1.5vw, .78rem); line-height: 1.3; }
+  .call .tx b { display: block; }
+  .call .tx small { color: #FDD663; font-weight: 600; }
+  .call .bt { width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .call .bt svg { width: .95rem; height: .95rem; }
+  .call .bt.no { background: #E5484D; }
+  .call .bt.yes { background: #30A46C; }
+  .logcard { width: 100%; max-width: 22rem; display: flex; align-items: center; gap: .7rem; background: #181B36; border: 1px solid #262A4D;
+    border-radius: 1rem; padding: .7rem .9rem; font-size: .82rem; }
+  .logcard .ic { width: 2rem; height: 2rem; border-radius: 50%; background: rgba(255, 138, 91, .15); color: #FF8A5B; display: grid; place-items: center; flex: none; }
+  .logcard .ic svg { width: 1.05rem; height: 1.05rem; }
+  .logcard .tx { flex: 1; min-width: 0; }
+  .logcard b { display: block; }
+  .logcard small { color: #9A9CB5; }
+  .logcard.ghost { opacity: .55; }
+  .logcard.ghost .ic { background: rgba(255, 92, 108, .14); color: #FF7E8B; }
+
+  /* Skenario 2: prefix */
+  .prefix-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(1rem, 3vw, 2rem); align-items: center; }
+  .rule { background: #181B36; border: 1px solid #262A4D; border-radius: 1.25rem; padding: 1.1rem; }
+  .rule .lbl { font-size: .72rem; color: #9A9CB5; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .field { margin-top: .5rem; display: flex; align-items: center; gap: .5rem; padding: .8rem 1rem; border-radius: .9rem; background: #0E1024;
+    border: 1.5px solid #FF8A5B; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 1.35rem; letter-spacing: .06em; }
+  .field .typed { display: inline-block; white-space: nowrap; }
+  .field .rest { color: #4A4E78; }
+  .rule .opts { display: flex; gap: .45rem; margin-top: .8rem; flex-wrap: wrap; }
+  .rule .opt { font-size: .75rem; font-weight: 600; padding: .35rem .75rem; border-radius: 99px; border: 1px solid #262A4D; color: #9A9CB5; }
+  .rule .opt.on { background: rgba(255, 92, 108, .16); border-color: transparent; color: #FF7E8B; }
+  .rule .cover { margin-top: .9rem; font-size: .78rem; color: #9A9CB5; }
+  .rule .cover b { color: #F3F1EA; }
+  .calls { display: grid; gap: .55rem; }
+  .calls .row { padding: .65rem .8rem; border-radius: 1rem; font-size: .82rem; }
+  .calls .row .tx b { font-size: .86rem; }
+  .calls .row .tx small { font-size: .72rem; }
+  .calls .tag { font-size: .7rem; padding: .2rem .65rem; }
+  .row.contact { box-shadow: inset 0 0 0 1px rgba(95, 211, 138, .35); }
+  .row.contact .av { background: rgba(95, 211, 138, .18); color: #6FDC97; }
+
+  /* Skenario 3: SMS */
+  .sms-grid { display: grid; grid-template-columns: auto minmax(0, 24rem); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; justify-content: center; }
+  .thread-head { display: flex; align-items: center; gap: .5rem; padding-bottom: .5rem; border-bottom: 1px solid #1F2344; }
+  .thread-head .av { width: 1.8rem; height: 1.8rem; border-radius: 50%; background: #262A4D; display: grid; place-items: center; font-size: .7rem; }
+  .thread-head b { display: block; font-size: .78rem; }
+  .thread-head small { color: #9A9CB5; font-size: .62rem; }
+  .bubble { position: relative; align-self: flex-start; max-width: 88%; background: #1F2344; border-radius: 1rem 1rem 1rem .3rem; padding: .6rem .7rem;
+    font-size: .74rem; line-height: 1.45; }
+  .bubble .link { color: #7FB2FF; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+  .bubble .mark { position: absolute; inset: -3px; border-radius: 1.1rem 1.1rem 1.1rem .4rem; box-shadow: 0 0 0 2px #FF5C6C; pointer-events: none; }
+  .bubble time { display: block; font-size: .6rem; color: #9A9CB5; margin-top: .3rem; }
+  .warn { border-radius: .9rem; padding: .65rem .7rem; background: rgba(255, 92, 108, .12); border: 1px solid rgba(255, 92, 108, .4); }
+  .warn b { display: flex; align-items: center; gap: .35rem; color: #FF7E8B; font-size: .76rem; }
+  .warn b svg { width: .9rem; height: .9rem; }
+  .warn p { margin: .25rem 0 0; color: #D7D8E6; font-size: .68rem; line-height: 1.4; }
+  .quar { margin-top: auto; display: flex; align-items: center; gap: .5rem; border-radius: .9rem; padding: .6rem .7rem; background: rgba(0, 187, 119, .12);
+    border: 1px solid rgba(0, 187, 119, .4); font-size: .68rem; line-height: 1.35; }
+  .quar svg { width: 1.2rem; height: 1.2rem; flex: none; color: #2FD394; }
+  .quar b { color: #2FD394; display: block; font-size: .74rem; }
+  .reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; max-width: 24rem; }
+  .reasons li { display: flex; gap: .75rem; align-items: flex-start; background: #181B36; border: 1px solid #262A4D; border-radius: 1rem; padding: .85rem 1rem; }
+  .reasons .ic { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; flex: none; background: rgba(255, 92, 108, .14); color: #FF7E8B; }
+  .reasons .ic svg { width: 1rem; height: 1rem; }
+  .reasons b { display: block; font-size: .92rem; }
+  .reasons small { color: #9A9CB5; font-size: .8rem; line-height: 1.4; display: block; }
+  .reasons li.prem { background: rgba(0, 187, 119, .1); border-color: rgba(0, 187, 119, .35); }
+  .reasons li.prem .ic { background: rgba(0, 187, 119, .18); color: #2FD394; }
+  .badge-p { display: inline-block; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: .1rem .45rem;
+    border-radius: 99px; background: #FF8A5B; color: #11132A; margin-left: .35rem; vertical-align: .1em; }
+
+  /* Skenario 4: deteksi otomatis */
+  .auto-stage { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 3vw, 2rem); align-items: center; }
+  .suggest { background: #181B36; border: 1px solid #FF8A5B; border-radius: 1.25rem; padding: 1.1rem; box-shadow: 0 20px 50px rgba(0, 0, 0, .4); }
+  .suggest .top { display: flex; gap: .6rem; align-items: center; font-weight: 700; font-size: .95rem; }
+  .suggest .top svg { width: 1.3rem; height: 1.3rem; color: #FF8A5B; flex: none; }
+  .suggest p { margin: .55rem 0 1rem; font-size: .86rem; color: #C9CADB; }
+  .suggest p b { color: #F3F1EA; }
+  .suggest .acts { display: flex; gap: .5rem; }
+  .suggest .acts span { flex: 1; text-align: center; padding: .55rem; border-radius: 99px; font-size: .82rem; font-weight: 700; }
+  .suggest .acts .yes { background: #FF8A5B; color: #11132A; }
+  .suggest .acts .no { border: 1px solid #262A4D; color: #9A9CB5; }
+  .done { margin-top: .9rem; display: flex; align-items: center; gap: .45rem; font-size: .8rem; color: #6FDC97; font-weight: 600; }
+  .done svg { width: 1rem; height: 1rem; }
+
+  /* Fitur lain */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.4rem; }
+  .card .ic { width: 2.5rem; height: 2.5rem; border-radius: .8rem; display: grid; place-items: center; margin-bottom: .9rem;
+    background: color-mix(in srgb, var(--accent-fill) 18%, transparent); color: var(--accent); }
+  .card .ic svg { width: 1.25rem; height: 1.25rem; }
   .card p { margin: 0; color: var(--muted); font-size: .95rem; }
-  ol.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; counter-reset: s; }
-  ol.steps li { counter-increment: s; display: flex; gap: 1rem; align-items: flex-start; }
-  ol.steps li::before { content: counter(s); flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--soft);
-    color: var(--accent); font-weight: 700; display: grid; place-items: center; }
-  ol.steps strong { display: block; }
-  ol.steps span { color: var(--muted); }
-  code { font-size: .85em; background: var(--surface); border: 1px solid var(--line); border-radius: .3rem; padding: .05rem .35rem;
-    word-break: break-all; }
-  .tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .6rem; border-radius: 99px; border: 1px solid #00bb77; color: #00bb77; }
-  .note { border-left: 3px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 .8rem .8rem 0; color: var(--muted); }
-  footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
-  @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; padding-top: 2.5rem; gap: 2.5rem; }
+
+  /* Paket */
+  .plans { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.25rem; align-items: stretch; }
+  .compare { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: .93rem; }
+  .compare th, .compare td { padding: .8rem 1rem; text-align: center; border-bottom: 1px solid var(--line); }
+  .compare th:first-child, .compare td:first-child { text-align: left; }
+  .compare thead th { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .compare thead th.p { color: var(--accent); }
+  .compare tbody tr:last-child td, .compare tbody tr:last-child th { border-bottom: 0; }
+  .compare tbody th { font-weight: 500; }
+  .y { color: var(--ok); font-weight: 800; }
+  .n { color: var(--muted); }
+  .compare-wrap { overflow-x: auto; border-radius: var(--radius); }
+  .price { background: var(--stage); color: var(--on-stage); border-radius: var(--radius); padding: 1.6rem; display: flex; flex-direction: column; gap: .6rem; position: relative; overflow: hidden; }
+  .price::before { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(70% 60% at 100% 0%, rgba(255, 138, 91, .25), transparent 70%); }
+  .price > * { position: relative; }
+  .price .name { font-size: .8rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #FF8A5B; }
+  .price .amt { font-size: 2.3rem; font-weight: 780; letter-spacing: -.03em; line-height: 1.1; }
+  .price .amt small { font-size: 1rem; font-weight: 600; color: var(--on-stage-muted); letter-spacing: 0; }
+  .price .alt { color: var(--on-stage-muted); font-size: .92rem; }
+  .price ul { list-style: none; padding: 0; margin: .4rem 0 0; display: grid; gap: .45rem; font-size: .92rem; }
+  .price li { display: flex; gap: .5rem; }
+  .price li::before { content: "✓"; color: #FF8A5B; font-weight: 800; }
+  .price .fine { margin-top: auto; font-size: .78rem; color: var(--on-stage-muted); }
+
+  /* Privasi */
+  .priv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .priv .card .ic { background: color-mix(in srgb, var(--sms) 16%, transparent); color: var(--sms); }
+
+  /* FAQ */
+  .faq { max-width: 48rem; margin: 0 auto; display: grid; gap: .6rem; }
+  .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: 0 1.25rem; }
+  .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 1.05rem 0; font-weight: 650; min-height: 3rem; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-size: 1.4rem; font-weight: 400; color: var(--muted); transition: rotate .2s var(--ease); }
+  .faq details[open] summary::after { rotate: 45deg; }
+  .faq details p { margin: 0 0 1.1rem; color: var(--muted); }
+
+  /* Uji coba */
+  .join { background: var(--stage); color: var(--on-stage); border-radius: 2rem; padding: clamp(2rem, 6vw, 4rem); position: relative; overflow: hidden; }
+  .join::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 70% at 0% 0%, rgba(255, 138, 91, .22), transparent 70%),
+    radial-gradient(50% 60% at 100% 100%, rgba(0, 187, 119, .16), transparent 70%); }
+  .join > * { position: relative; }
+  .join h2 { color: var(--on-stage); }
+  .join .lede { color: var(--on-stage-muted); }
+  .join .eyebrow { color: #FF8A5B; }
+  .steps { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; counter-reset: s; }
+  .steps li { counter-increment: s; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); border-radius: 1.1rem; padding: 1.1rem; }
+  .steps li::before { content: counter(s); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #FF8A5B; color: #11132A;
+    font-weight: 800; margin-bottom: .7rem; }
+  .steps b { display: block; margin-bottom: .2rem; }
+  .steps span { color: var(--on-stage-muted); font-size: .92rem; }
+  .join .btn-ghost { color: var(--on-stage); border-color: rgba(255, 255, 255, .2); }
+  .join .btn-ghost:hover { background: rgba(255, 255, 255, .06); }
+
+  footer { border-top: 1px solid var(--line); padding: 2.5rem 0 3rem; color: var(--muted); font-size: .88rem; margin-top: 4rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+  footer a { color: var(--muted); }
+  footer .fine { flex-basis: 100%; margin-top: .5rem; }
+
+  /* ===== Animasi (DESIGN.md §4) =====
+     Keadaan akhir adalah keadaan bawaan. Keadaan awal hanya berlaku bila JS aktif dan pengguna tidak meminta
+     gerak dikurangi; .play memutar animasi sekali, lalu elemen berhenti di keadaan akhir. */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .replay { display: inline-flex; }
+
+    /* Muncul saat scroll */
+    .js .reveal { opacity: 0; translate: 0 24px; transition: opacity .6s var(--ease), translate .6s var(--ease);
+      transition-delay: calc(var(--i, 0) * 70ms); }
+    .js .reveal.in { opacity: 1; translate: 0 0; }
+
+    /* Hero */
+    .js .hero-stage .phone { opacity: 0; translate: 0 60px; }
+    .js .hero-stage.play .phone { animation: rise .9s var(--ease) both; }
+    .js .hero-stage.play .phone + .phone { animation-delay: .15s; }
+    .js .hero-stage .zm .q-row { opacity: 0; }
+    .js .hero-stage.play .zm .q-row { animation: pop .5s var(--ease) 1.1s both; }
+
+    /* Game */
+    .js .game-stage.play .lanes { animation: lanes .45s linear 0s 8; }
+    .js .game-stage .call { opacity: 0; translate: 0 -140%; }
+    .js .game-stage.play .call { animation: drop .5s var(--ease) 1.1s both, ring .12s ease-in-out 1.6s 10 alternate; }
+    .js .game-stage .logcard { opacity: 0; translate: 0 14px; }
+    .js .game-stage.play .logcard { animation: pop .5s var(--ease) 1.3s both; }
+    .js .game-stage.play .logcard.ghost { animation-delay: 2.9s; }
+    .js .game-stage.play .logcard.prem { animation-delay: 2.1s; }
+
+    /* Prefix */
+    .js .prefix-stage .typed { clip-path: inset(0 100% 0 0); }
+    .js .prefix-stage.play .typed { animation: type 1s steps(7, end) .3s both; }
+    .js .prefix-stage .opt.on { background: transparent; border-color: #262A4D; color: #9A9CB5; }
+    .js .prefix-stage.play .opt.on { animation: on .3s ease 1.4s both; }
+    .js .prefix-stage .cover { opacity: 0; }
+    .js .prefix-stage.play .cover { animation: fade .4s ease 1.6s both; }
+    .js .prefix-stage .calls .row { opacity: 0; translate: 24px 0; }
+    .js .prefix-stage.play .calls .row { animation: slide .45s var(--ease) calc(2s + var(--i) * .55s) both; }
+    .js .prefix-stage .calls .tag { scale: 0; }
+    .js .prefix-stage.play .calls .tag { animation: stamp .35s cubic-bezier(.3, 1.6, .5, 1) calc(2.3s + var(--i) * .55s) both; }
+
+    /* SMS */
+    .js .sms-stage .bubble { opacity: 0; translate: -16px 10px; }
+    .js .sms-stage.play .bubble { animation: slide .5s var(--ease) .3s both; }
+    .js .sms-stage .bubble .mark { opacity: 0; scale: 1.06; }
+    .js .sms-stage.play .bubble .mark { animation: mark .45s var(--ease) 1.2s both; }
+    .js .sms-stage .warn { opacity: 0; translate: 0 14px; }
+    .js .sms-stage.play .warn { animation: pop .5s var(--ease) 1.6s both; }
+    .js .sms-stage .reasons li { opacity: 0; translate: 20px 0; }
+    .js .sms-stage.play .reasons li { animation: slide .5s var(--ease) calc(1.9s + var(--i) * .35s) both; }
+    .js .sms-stage .quar { opacity: 0; translate: 0 14px; }
+    .js .sms-stage.play .quar { animation: pop .5s var(--ease) 3.4s both; }
+    .js .sms-stage.play .bubble.gone { animation: slide .5s var(--ease) .3s both, dim .6s ease 3.3s forwards; }
+
+    /* Otomatis */
+    .js .auto-stage .calls .row { opacity: 0; translate: 0 12px; }
+    .js .auto-stage.play .calls .row { animation: pop .4s var(--ease) calc(.2s + var(--i) * .3s) both; }
+    .js .auto-stage .suggest { opacity: 0; scale: .92; }
+    .js .auto-stage.play .suggest { animation: zoom .55s cubic-bezier(.3, 1.4, .5, 1) 1.9s both; }
+    .js .auto-stage.play .suggest .yes { animation: press .3s ease 3s both; }
+    .js .auto-stage .done { opacity: 0; }
+    .js .auto-stage.play .done { animation: fade .4s ease 3.3s both; }
+  }
+  @keyframes rise { from { opacity: 0; translate: 0 60px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes pop { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slide { from { opacity: 0; translate: 24px 0; } to { opacity: 1; translate: 0 0; } }
+  @keyframes drop { from { opacity: 0; translate: 0 -140%; } to { opacity: 1; translate: 0 0; } }
+  @keyframes ring { from { rotate: -1.5deg; } to { rotate: 1.5deg; } }
+  @keyframes lanes { from { translate: -50% 0; } to { translate: -50% 28%; } }
+  @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes on { to { background: rgba(255, 92, 108, .16); border-color: transparent; color: #FF7E8B; } }
+  @keyframes stamp { from { scale: 0; } to { scale: 1; } }
+  @keyframes mark { from { opacity: 0; scale: 1.06; } to { opacity: 1; scale: 1; } }
+  @keyframes dim { to { opacity: .35; } }
+  @keyframes zoom { from { opacity: 0; scale: .92; } to { opacity: 1; scale: 1; } }
+  @keyframes press { 50% { scale: .92; } 100% { scale: 1; } }
+  /* Keadaan akhir tanpa animasi: pesan yang dikarantina tampak redup */
+  .sms-stage .bubble.gone { opacity: .35; }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .sms-stage:not(.play) .bubble.gone { opacity: 0; }
+  }
+
+  @media (max-width: 900px) {
+    .split, .split.flip, .prefix-stage, .auto-stage, .plans { grid-template-columns: 1fr; }
+    .split.flip > .text { order: 0; }
+    .priv, .steps, .points.cols { grid-template-columns: 1fr; }
+    .sms-grid { grid-template-columns: 1fr; justify-items: center; }
+  }
+  @media (max-width: 640px) {
     nav .hide-sm { display: none; }
+    .game-grid { grid-template-columns: 1fr; }
+    .hero-stage .phone { --w: 12.5rem; }
+    .hero-stage .phone + .phone { --w: 11.5rem; }
+    .hero-stage { gap: .75rem; }
+    .stage { border-radius: 1.5rem; padding-bottom: 3.75rem; }
+    .hero-stage.stage { padding-bottom: 0; }
+  }
+  @media (max-width: 420px) {
+    .hero-stage .phone + .phone { display: none; }
+    .hero-stage .phone { --w: 14.5rem; }
   }
 </style>
 </head>
@@ -142,13 +427,14 @@
 <header>
   <div class="wrap">
     <a class="brand" href="#">
-      <img id="brand-icon" src="icon.svg" alt="" width="28" height="28">
+      <img src="icon.svg" alt="" width="28" height="28">
       Zenoir Guard
     </a>
-    <nav>
+    <nav aria-label="Utama">
       <a class="hide-sm" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a>
-      <a class="hide-sm" href="#pasang"><span lang="id">Cara pasang</span><span lang="en">Install</span></a>
-      <a class="hide-sm" href="#privasi"><span lang="id">Privasi</span><span lang="en">Privacy</span></a>
+      <a class="hide-sm" href="#sms">SMS</a>
+      <a class="hide-sm" href="#premium">Premium</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
       <div class="lang" role="group" aria-label="Bahasa / Language">
         <button type="button" data-set-lang="id" aria-pressed="true">ID</button>
         <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
@@ -157,178 +443,424 @@
   </div>
 </header>
 
-<main class="wrap">
-  <div class="hero">
-    <div>
-      <h1>
-        <span lang="id">Blokir panggilan spam. Offline first.</span>
-        <span lang="en">Block spam calls. Offline first.</span>
-      </h1>
-      <p class="lead">
-        <span lang="id">Zenoir Guard menyaring panggilan masuk di Android berdasarkan aturan Anda sendiri: prefix, nomor persis, atau semua nomor di luar kontak. Semua keputusan diambil di HP, dalam hitungan milidetik, tanpa menunggu internet. Internet hanya dipakai untuk akun dan Premium, cadangan aturan ke akun, serta laporan error.</span>
-        <span lang="en">Zenoir Guard screens incoming calls on Android using your own rules: prefixes, exact numbers, or everyone outside your contacts. Every decision is made on the phone, in milliseconds, without waiting for the internet. The internet is only used for your account and Premium, backing up your rules to your account, and error reports.</span>
-      </p>
-      <div class="cta">
-        <a class="btn" data-soon href="https://play.google.com/store/apps/details?id=id.fatestudio.zenoir">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg>
-          <span lang="id">Dapatkan aplikasi</span><span lang="en">Get the app</span>
-        </a>
-        <span class="meta">
-          <span lang="id">Android 10 atau lebih baru · gratis, Premium opsional · segera di Google Play</span>
-          <span lang="en">Android 10 or newer · free, Premium optional · coming to Google Play</span>
-        </span>
-      </div>
-      <ul class="badges">
-        <li><span lang="id">Offline first: blokir pakai aturan</span><span lang="en">Offline first: rule-based blocking</span></li>
-        <li><span lang="id">Tanpa iklan &amp; pelacak</span><span lang="en">No ads or trackers</span></li>
-        <li><span lang="id">Teruji di HyperOS</span><span lang="en">Tested on HyperOS</span></li>
-      </ul>
+<main>
+  <!-- Hero -->
+  <div class="wrap hero">
+    <h1>
+      <span lang="id">Telepon dan SMS spam berhenti sebelum mengganggu</span>
+      <span lang="en">Spam calls and texts stop before they reach you</span>
+    </h1>
+    <p class="lede">
+      <span lang="id">Zenoir Guard menolak panggilan spam sebelum HP berdering. <span class="nw">Z-Message</span> memperingatkan SMS penipuan yang mengaku bank. Semuanya diputuskan di HP Anda.</span>
+      <span lang="en">Zenoir Guard rejects spam calls before your phone rings. <span class="nw">Z-Message</span> warns you about scam texts pretending to be your bank. Every decision happens on your phone.</span>
+    </p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#uji">
+        <span lang="id">Ikut uji coba</span><span lang="en">Join the beta</span>
+      </a>
+      <a class="btn btn-ghost" href="#fitur">
+        <span lang="id">Lihat cara kerjanya</span><span lang="en">See how it works</span>
+      </a>
     </div>
+    <p class="meta">
+      <span lang="id">Android 10 atau lebih baru · gratis, Premium opsional</span>
+      <span lang="en">Android 10 or newer · free, Premium optional</span>
+    </p>
+    <ul class="chips">
+      <li><span lang="id">Diputuskan di HP</span><span lang="en">Decided on your phone</span></li>
+      <li><span lang="id">Tanpa iklan &amp; pelacak</span><span lang="en">No ads or trackers</span></li>
+      <li><span lang="id">Teruji di HyperOS</span><span lang="en">Tested on HyperOS</span></li>
+    </ul>
 
-    <div class="demo">
-    <div class="demo-toggle" role="group" aria-label="Tema contoh tampilan / Preview theme">
-      <button type="button" data-set-demo="dark" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.7 14.6A8.5 8.5 0 0 1 9.4 3.3a.7.7 0 0 0-.9-.9A10 10 0 1 0 21.6 15.5a.7.7 0 0 0-.9-.9z"/></svg>
-        <span lang="id">Gelap</span><span lang="en">Dark</span>
-      </button>
-      <button type="button" data-set-demo="light" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
-        <span lang="id">Terang</span><span lang="en">Light</span>
-      </button>
-    </div>
-    <div class="phone" role="img" aria-label="Ilustrasi layar Beranda Zenoir Guard / Illustration of the Zenoir Guard home screen">
-      <div class="screen" aria-hidden="true">
-        <h4>Zenoir Guard</h4>
-        <div class="s-sub"><span lang="id">Penyaring panggilan</span><span lang="en">Call screening</span></div>
-        <div class="s-hero">
-          <svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2l8 3v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V5z"/></svg>
-          <div><b><span lang="id">Perlindungan aktif</span><span lang="en">Protection on</span></b>
-          <span><span lang="id">Panggilan disaring sesuai aturan</span><span lang="en">Calls screened by your rules</span></span></div>
+    <div class="stage hero-stage" data-stage role="img"
+      aria-label="Ilustrasi Zenoir Guard dan Z-Message / Illustration of Zenoir Guard and Z-Message">
+      <div class="phone guard" aria-hidden="true">
+        <div class="screen">
+          <p class="app-title">Zenoir Guard</p>
+          <div class="app-sub"><span lang="id">Penyaring panggilan</span><span lang="en">Call screening</span></div>
+          <div class="shield">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 3v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V5z"/></svg>
+            <div><b><span lang="id">Perlindungan aktif</span><span lang="en">Protection on</span></b>
+              <span><span lang="id">Disaring sesuai aturan Anda</span><span lang="en">Screened by your rules</span></span></div>
+          </div>
+          <div class="tiles">
+            <div class="tile"><b class="num">12</b><span lang="id">Aturan</span><span lang="en">Rules</span></div>
+            <div class="tile"><b class="num">5</b><span lang="id">Diblokir hari ini</span><span lang="en">Blocked today</span></div>
+          </div>
+          <div class="row"><div class="av">#</div><div class="tx"><b class="num">0812 3456…</b><small>Prefix · Spam</small></div><span class="tag r"><span lang="id">Tolak</span><span lang="en">Reject</span></span></div>
+          <div class="row"><div class="av">#</div><div class="tx"><b class="num">021 5000…</b><small>Prefix · Telemarketing</small></div><span class="tag a"><span lang="id">Bisukan</span><span lang="en">Silence</span></span></div>
+          <div class="row"><div class="av">✓</div><div class="tx"><b class="num">0811 2222 3333</b><small><span lang="id">Kantor</span><span lang="en">Office</span></small></div><span class="tag g">Whitelist</span></div>
         </div>
-        <div class="s-tiles">
-          <div class="s-tile"><b>12</b><span lang="id">Aturan</span><span lang="en">Rules</span></div>
-          <div class="s-tile"><b>5</b><span lang="id">Diblokir hari ini</span><span lang="en">Blocked today</span></div>
-        </div>
-        <div class="s-row"><div class="s-ic">#</div><div><b>0812 3456…</b><small>Prefix · Spam</small></div><span class="chip r"><span lang="id">Tolak</span><span lang="en">Reject</span></span></div>
-        <div class="s-row"><div class="s-ic">#</div><div><b>021 5000…</b><small>Prefix · Telemarketing</small></div><span class="chip a"><span lang="id">Bisukan</span><span lang="en">Silence</span></span></div>
-        <div class="s-row"><div class="s-ic">✓</div><div><b>0811 2222 3333</b><small>Whitelist · Kantor</small></div><span class="chip g">Whitelist</span></div>
-        <div class="s-row"><div class="s-ic">☎</div><div><b>0857 1111 2222</b><small><span lang="id">Nomor persis</span><span lang="en">Exact number</span></small></div><span class="chip r"><span lang="id">Tolak</span><span lang="en">Reject</span></span></div>
       </div>
-    </div>
+      <div class="phone zm" aria-hidden="true">
+        <div class="screen">
+          <p class="app-title"><span class="nw">Z-Message</span></p>
+          <div class="app-sub"><span lang="id">Pesan</span><span lang="en">Messages</span></div>
+          <div class="row"><div class="av">I</div><div class="tx"><b><span lang="id">Ibu</span><span lang="en">Mom</span></b><small><span lang="id">Nanti pulang jam berapa?</span><span lang="en">What time are you home?</span></small></div></div>
+          <div class="row"><div class="av">K</div><div class="tx"><b><span lang="id">Kurir</span><span lang="en">Courier</span></b><small><span lang="id">Paket Anda sedang diantar</span><span lang="en">Your parcel is on its way</span></small></div></div>
+          <div class="row"><div class="av">T</div><div class="tx"><b>Toko Sinar</b><small><span lang="id">Pesanan siap diambil</span><span lang="en">Your order is ready</span></small></div></div>
+          <div class="row q-row"><div class="av">!</div><div class="tx"><b class="num">+62 857 1234 5678</b><small><span lang="id">Bank Contoh: rekening Anda…</span><span lang="en">Bank Contoh: your account…</span></small></div><span class="tag q"><span lang="id">Karantina</span><span lang="en">Quarantined</span></span></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <section id="fitur">
-    <h2><span lang="id">Fitur</span><span lang="en">Features</span></h2>
-    <p class="sub">
-      <span lang="id">Dibuat untuk satu masalah: nomor spam yang terus berganti tapi berawalan sama.</span>
-      <span lang="en">Built for one problem: spam numbers that keep changing but share the same prefix.</span>
-    </p>
-    <div class="grid">
-      <div class="card">
-        <h3><span lang="id">Blokir per prefix</span><span lang="en">Block by prefix</span></h3>
-        <p><span lang="id">Satu aturan seperti <code>0812345</code> menangkap seluruh rentang nomor. Aplikasi menunjukkan perkiraan cakupan dan meminta konfirmasi untuk prefix yang terlalu pendek.</span>
-        <span lang="en">One rule such as <code>0812345</code> catches a whole number range. The app shows the estimated coverage and asks for confirmation on prefixes that are too short.</span></p>
+  <!-- Skenario 1: game -->
+  <section class="block" id="fitur">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow reveal"><span lang="id">Main tenang</span><span lang="en">Play in peace</span></span>
+        <h2 class="reveal" style="--i:1">
+          <span lang="id">Game tidak lagi terpotong telepon spam</span>
+          <span lang="en">No more spam calls cutting into your game</span>
+        </h2>
+        <p class="lede reveal" style="--i:2">
+          <span lang="id">Aplikasi yang hanya memberi label tetap membiarkan HP berdering dan menutup layar. Zenoir Guard menolak panggilan dalam hitungan milidetik, sebelum dering pertama.</span>
+          <span lang="en">Apps that only label callers still let the phone ring and cover your screen. Zenoir Guard rejects the call in milliseconds, before the first ring.</span>
+        </p>
       </div>
-      <div class="card">
-        <h3><span lang="id">Tolak atau bisukan</span><span lang="en">Reject or silence</span></h3>
-        <p><span lang="id">Setiap aturan punya aksi sendiri: tolak panggilan, atau biarkan tanpa dering. Panggilan tetap tercatat di riwayat.</span>
-        <span lang="en">Each rule has its own action: reject the call, or let it through without ringing. Calls still appear in your call history.</span></p>
-      </div>
-      <div class="card">
-        <h3><span lang="id">Kontak tetap aman</span><span lang="en">Contacts stay safe</span></h3>
-        <p><span lang="id">Nomor di kontak dan whitelist tidak terkena aturan prefix. Mode opsional: blokir semua nomor di luar kontak.</span>
-        <span lang="en">Numbers in your contacts and whitelist are never caught by prefix rules. Optional mode: block everyone outside your contacts.</span></p>
-      </div>
-      <div class="card">
-        <h3><span lang="id">Blokir dari kontak</span><span lang="en">Block from contacts</span></h3>
-        <p><span lang="id">Pilih kontak untuk memblokir semua nomornya sekaligus. Tombol Sync kontak menambahkan nomor baru orang tersebut.</span>
-        <span lang="en">Pick a contact to block all of their numbers at once. Sync contacts adds that person's new numbers later.</span></p>
-      </div>
-      <div class="card">
-        <h3><span lang="id">Log &amp; statistik</span><span lang="en">Log &amp; statistics</span></h3>
-        <p><span lang="id">Lihat setiap keputusan beserta alasannya, blokir prefix langsung dari log, dan pantau jumlah blokir 7 hari terakhir.</span>
-        <span lang="en">See every decision and why it was made, block a prefix straight from the log, and track blocks over the last 7 days.</span></p>
-      </div>
-      <div class="card">
-        <h3><span lang="id">Impor &amp; ekspor CSV</span><span lang="en">CSV import &amp; export</span></h3>
-        <p><span lang="id">Cadangkan aturan atau pindahkan ke HP lain lewat file CSV. Impor menampilkan pratinjau sebelum menyimpan.</span>
-        <span lang="en">Back up your rules or move them to another phone with a CSV file. Import shows a preview before saving.</span></p>
-      </div>
-      <div class="card">
-        <h3><span lang="id">Deteksi spam otomatis</span><span lang="en">Automatic spam detection</span></h3>
-        <p><span lang="id">Mengenali nomor asing yang menelepon berulang dan kelompok nomor spam berawalan sama. Pilih mode sarankan (Anda yang menyetujui) atau otomatis; aturan otomatis bisa dibatalkan.</span>
-        <span lang="en">Spots unknown numbers that call repeatedly and groups of spam numbers sharing a prefix. Choose suggest mode (you approve) or automatic; automatic rules can be undone.</span></p>
-      </div>
-      <div class="card">
-        <h3>Premium</h3>
-        <p><span lang="id">Panggilan yang ditolak tidak memunculkan notifikasi panggilan tak terjawab, dan bisa disembunyikan dari riwayat telepon. HP tetap tenang.</span>
-        <span lang="en">Rejected calls leave no missed-call notification and can be hidden from your call history. Your phone stays calm.</span></p>
+      <div class="stage game-stage" data-stage>
+        <div class="game-grid" role="img" aria-label="Perbandingan: aplikasi yang hanya memberi label membiarkan panggilan spam menutup layar game; Zenoir Guard menolaknya tanpa mengganggu game / Comparison: a label-only app lets the spam call cover the game; Zenoir Guard rejects it without interrupting">
+          <div class="game-col" aria-hidden="true">
+            <span class="game-label bad"><span lang="id">Aplikasi yang hanya memberi label</span><span lang="en">Label-only caller ID</span></span>
+            <div class="land"><div class="game">
+              <div class="sun"></div><div class="road"><div class="lanes"></div></div><div class="car"></div>
+              <span class="hud num">LAP 2/3</span><span class="hud r num">12.480</span>
+              <div class="call">
+                <div class="av"><svg viewBox="0 0 24 24"><path fill="#F3F1EA" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg></div>
+                <div class="tx"><b class="num">0812 3456 7890</b><small><span lang="id">Kemungkinan spam</span><span lang="en">Possible spam</span></small></div>
+                <span class="bt no"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 9c-2.2 0-4.3.4-6.2 1.1-.8.3-1.3 1.1-1.3 1.9v2.3c0 .6.6 1 1.2.8l3-1c.5-.2.8-.6.8-1.1v-1.6c1.6-.4 3.4-.4 5 0V13c0 .5.3.9.8 1.1l3 1c.6.2 1.2-.2 1.2-.8V12c0-.8-.5-1.6-1.3-1.9C16.3 9.4 14.2 9 12 9z"/></svg></span>
+                <span class="bt yes"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>
+              </div>
+            </div></div>
+            <div class="logcard ghost">
+              <div class="ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z"/></svg></div>
+              <div class="tx"><b><span lang="id">Berdering 25 detik</span><span lang="en">Rang for 25 seconds</span></b><small><span lang="id">Lalu notifikasi panggilan tak terjawab</span><span lang="en">Then a missed-call notification</span></small></div>
+            </div>
+          </div>
+          <div class="game-col" aria-hidden="true">
+            <span class="game-label good">Zenoir Guard</span>
+            <div class="land"><div class="game">
+              <div class="sun"></div><div class="road"><div class="lanes"></div></div><div class="car"></div>
+              <span class="hud num">LAP 2/3</span><span class="hud r num">12.480</span>
+            </div></div>
+            <div class="logcard">
+              <div class="ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 3v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V5z"/></svg></div>
+              <div class="tx"><b class="num">0812 3456 7890</b><small><span lang="id">Ditolak sebelum berdering · prefix 0812345</span><span lang="en">Rejected before ringing · prefix 0812345</span></small></div>
+            </div>
+            <div class="logcard prem">
+              <div class="ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1zM3.3 2.3 2 3.6l18.4 18.4 1.3-1.3z"/></svg></div>
+              <div class="tx"><b><span lang="id">Tanpa notifikasi</span><span lang="en">No notification</span><span class="badge-p">Premium</span></b><small><span lang="id">Tidak ada jejak panggilan tak terjawab</span><span lang="en">No missed-call trail left behind</span></small></div>
+            </div>
+          </div>
+        </div>
+        <button class="replay" type="button" data-replay><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><span lang="id">Putar ulang</span><span lang="en">Replay</span></button>
       </div>
     </div>
   </section>
 
-  <section id="pasang">
-    <h2><span lang="id">Cara pasang</span><span lang="en">How to install</span></h2>
-    <p class="sub">
-      <span lang="id">Zenoir Guard akan tersedia di Google Play. Saat ini masih dalam pengujian internal.</span>
-      <span lang="en">Zenoir Guard is coming to Google Play. It is in internal testing right now.</span>
-    </p>
-    <ol class="steps">
-      <li><div><strong><span lang="id">Pasang dari Google Play</span><span lang="en">Install from Google Play</span></strong>
-        <span><span lang="id">Ketuk <b>Dapatkan aplikasi</b> di halaman ini, lalu pasang dari Google Play (segera hadir).</span><span lang="en">Tap <b>Get the app</b> on this page and install it from Google Play (coming soon).</span></span></div></li>
-      <li><div><strong><span lang="id">Jadikan aplikasi penyaring panggilan</span><span lang="en">Make it your call screening app</span></strong>
-        <span><span lang="id">Buka Zenoir Guard, ketuk <b>Aktifkan</b> di Beranda, lalu pilih Zenoir Guard sebagai aplikasi ID penelepon &amp; spam. Izinkan juga akses kontak.</span>
-        <span lang="en">Open Zenoir Guard, tap <b>Activate</b> on the Home screen, and choose Zenoir Guard as your caller ID &amp; spam app. Allow contacts access too.</span></span></div></li>
-      <li><div><strong><span lang="id">Khusus Xiaomi / HyperOS</span><span lang="en">Xiaomi / HyperOS only</span></strong>
-        <span><span lang="id">Ikuti <b>Panduan penyiapan HyperOS</b> di Beranda: aktifkan Autostart dan atur penghemat baterai ke Tanpa batasan agar penyaringan tetap jalan setelah restart.</span>
-        <span lang="en">Follow the <b>HyperOS setup guide</b> on the Home screen: enable Autostart and set battery saver to No restrictions so screening keeps working after a restart.</span></span></div></li>
-      <li><div><strong><span lang="id">Tambahkan aturan</span><span lang="en">Add rules</span></strong>
-        <span><span lang="id">Di tab Aturan, tambah prefix atau nomor, atau pilih langsung dari kontak. Pembaruan aplikasi datang lewat Google Play.</span>
-        <span lang="en">In the Rules tab, add a prefix or number, or pick from contacts. App updates come through Google Play.</span></span></div></li>
-    </ol>
+  <!-- Skenario 2: prefix -->
+  <section class="block">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow reveal"><span lang="id">Satu prefix</span><span lang="en">One prefix</span></span>
+        <h2 class="reveal" style="--i:1">
+          <span lang="id">Satu aturan, seluruh rentang nomor spam</span>
+          <span lang="en">One rule, a whole range of spam numbers</span>
+        </h2>
+        <p class="lede reveal" style="--i:2">
+          <span lang="id">Nomor spam terus berganti, tapi awalannya sama. Ketik prefixnya sekali, dan setiap nomor dari rentang itu ditolak atau dibisukan.</span>
+          <span lang="en">Spam numbers keep changing, but they share a prefix. Type it once, and every number in that range is rejected or silenced.</span>
+        </p>
+      </div>
+      <div class="stage prefix-stage" data-stage role="img" aria-label="Aturan prefix 0812345 menolak tiga panggilan spam, sementara kontak Ibu dengan awalan yang sama tetap lolos / The prefix rule 0812345 rejects three spam calls, while a contact with the same prefix still gets through">
+        <div class="rule" aria-hidden="true">
+          <span class="lbl"><span lang="id">Aturan baru</span><span lang="en">New rule</span></span>
+          <div class="field num"><span class="typed">0812345</span><span class="rest">•••••</span></div>
+          <div class="opts">
+            <span class="opt">Prefix</span>
+            <span class="opt on"><span lang="id">Tolak</span><span lang="en">Reject</span></span>
+            <span class="opt"><span lang="id">Bisukan</span><span lang="en">Silence</span></span>
+          </div>
+          <p class="cover"><span lang="id">Mencakup semua nomor yang diawali <b class="num">0812345</b></span><span lang="en">Covers every number starting with <b class="num">0812345</b></span></p>
+        </div>
+        <div class="calls" aria-hidden="true">
+          <div class="row" style="--i:0"><div class="av">?</div><div class="tx"><b class="num">0812 3450 1122</b><small><span lang="id">Panggilan masuk · 21.04</span><span lang="en">Incoming · 9:04 PM</span></small></div><span class="tag r"><span lang="id">Ditolak</span><span lang="en">Rejected</span></span></div>
+          <div class="row" style="--i:1"><div class="av">?</div><div class="tx"><b class="num">0812 3459 8870</b><small><span lang="id">Panggilan masuk · 21.17</span><span lang="en">Incoming · 9:17 PM</span></small></div><span class="tag r"><span lang="id">Ditolak</span><span lang="en">Rejected</span></span></div>
+          <div class="row contact" style="--i:2"><div class="av">I</div><div class="tx"><b><span lang="id">Ibu</span><span lang="en">Mom</span> · <span class="num">0812 3457 0001</span></b><small><span lang="id">Ada di kontak</span><span lang="en">In your contacts</span></small></div><span class="tag g"><span lang="id">Lolos</span><span lang="en">Allowed</span></span></div>
+          <div class="row" style="--i:3"><div class="av">?</div><div class="tx"><b class="num">0812 3453 2210</b><small><span lang="id">Panggilan masuk · 21.40</span><span lang="en">Incoming · 9:40 PM</span></small></div><span class="tag r"><span lang="id">Ditolak</span><span lang="en">Rejected</span></span></div>
+        </div>
+        <button class="replay" type="button" data-replay><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><span lang="id">Putar ulang</span><span lang="en">Replay</span></button>
+      </div>
+      <ul class="points cols">
+          <li class="reveal" style="--i:3"><span><b><span lang="id">Kontak tetap lolos.</span><span lang="en">Contacts always get through.</span></b>
+            <span lang="id">Nomor di kontak dan whitelist tidak pernah terkena aturan prefix.</span><span lang="en">Numbers in your contacts and whitelist are never caught by a prefix rule.</span></span></li>
+          <li class="reveal" style="--i:4"><span><b><span lang="id">Tolak atau bisukan.</span><span lang="en">Reject or silence.</span></b>
+            <span lang="id">Tiap aturan punya aksinya sendiri; panggilan yang dibisukan tetap masuk tanpa dering.</span><span lang="en">Each rule has its own action; silenced calls still come in, just without ringing.</span></span></li>
+          <li class="reveal" style="--i:5"><span><b><span lang="id">Aman dari salah ketik.</span><span lang="en">Safe from typos.</span></b>
+            <span lang="id">Aplikasi menunjukkan perkiraan cakupan dan meminta konfirmasi untuk prefix yang terlalu pendek.</span><span lang="en">The app shows the estimated coverage and asks before saving a prefix that is too short.</span></span></li>
+        </ul>
+    </div>
   </section>
 
+  <!-- Skenario 3: SMS -->
+  <section class="block" id="sms">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow sms reveal"><span lang="id">SMS palsu</span><span lang="en">Fake texts</span></span>
+        <h2 class="reveal" style="--i:1">
+          <span lang="id">SMS mengaku bank? <span class="nw">Z-Message</span> memeriksanya lebih dulu</span>
+          <span lang="en">A text claiming to be your bank? <span class="nw">Z-Message</span> checks it first</span>
+        </h2>
+        <p class="lede reveal" style="--i:2">
+          <span lang="id"><span class="nw">Z-Message</span> adalah aplikasi SMS yang ikut terpasang bersama Zenoir Guard. Setiap SMS masuk diperiksa di HP, offline, sebelum Anda sempat mengetuk tautannya.</span>
+          <span lang="en"><span class="nw">Z-Message</span> is the SMS app that comes with Zenoir Guard. Every incoming text is checked on your phone, offline, before you get a chance to tap its link.</span>
+        </p>
+      </div>
+      <div class="stage sms-stage" data-stage>
+        <div class="sms-grid" role="img" aria-label="SMS dari nomor pribadi yang mengaku Bank Contoh dengan tautan palsu ditandai sebagai kemungkinan penipuan, lalu dipindahkan ke Karantina / A text from a personal number pretending to be Bank Contoh with a fake link is flagged as a likely scam, then moved to Quarantine">
+          <div class="phone zm" aria-hidden="true">
+            <div class="screen">
+              <div class="thread-head"><div class="av">!</div><div><b class="num">+62 857 1234 5678</b><small><span lang="id">Nomor tidak dikenal</span><span lang="en">Unknown number</span></small></div></div>
+              <div class="bubble gone">
+                <span lang="id">Bank Contoh: Rekening Anda DIBLOKIR sementara. Verifikasi dalam 1x24 jam agar tidak ditutup permanen: </span><span lang="en">Bank Contoh: Your account has been temporarily BLOCKED. Verify within 24 hours to avoid permanent closure: </span><span class="link">bankcontoh-verifikasi.xyz</span>
+                <time class="num">09.12</time>
+                <span class="mark"></span>
+              </div>
+              <div class="warn">
+                <b><svg viewBox="0 0 24 24"><path fill="currentColor" d="M1 21h22L12 2zm12-3h-2v-2h2zm0-4h-2v-4h2z"/></svg><span lang="id">Kemungkinan penipuan</span><span lang="en">Likely scam</span></b>
+                <p><span lang="id">Mengaku Bank Contoh, tapi tautannya bukan situs resmi bank.</span><span lang="en">Claims to be Bank Contoh, but the link is not the bank's official site.</span></p>
+              </div>
+              <div class="quar">
+                <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 3v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V5zm-1.2 13.6 6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4z"/></svg>
+                <div><b><span lang="id">Dipindahkan ke Karantina</span><span lang="en">Moved to Quarantine</span></b><span lang="id">Pulihkan kapan saja bila keliru.</span><span lang="en">Restore it anytime if it was a mistake.</span></div>
+              </div>
+            </div>
+          </div>
+          <ul class="reasons" aria-hidden="true">
+            <li style="--i:0"><span class="ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10.6 13.4a1 1 0 0 0 1.4 1.4l4.9-4.9a3 3 0 0 0-4.2-4.2L10.6 7.8A1 1 0 0 0 12 9.2l2.1-2.1a1 1 0 0 1 1.4 1.4zm2.8-2.8a1 1 0 0 0-1.4-1.4L7.1 14.1a3 3 0 0 0 4.2 4.2l2.1-2.1a1 1 0 0 0-1.4-1.4l-2.1 2.1a1 1 0 0 1-1.4-1.4z"/></svg></span>
+              <div><b><span lang="id">Tautan bukan milik bank</span><span lang="en">The link isn't the bank's</span></b><small><span lang="id">Nama bank disebut, tapi domainnya bukan domain resmi; domain yang dibuat mirip juga dikenali.</span><span lang="en">The bank is named, but the domain isn't its official one; look-alike domains are caught too.</span></small></div></li>
+            <li style="--i:1"><span class="ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg></span>
+              <div><b><span lang="id">Dikirim dari nomor pribadi</span><span lang="en">Sent from a personal number</span></b><small><span lang="id">Bank resmi mengirim SMS dengan nama pengirim, bukan nomor HP biasa.</span><span lang="en">Real banks send texts under a sender name, not an ordinary mobile number.</span></small></div></li>
+            <li style="--i:2"><span class="ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 11h-2V7h2zm0 4h-2v-2h2z"/></svg></span>
+              <div><b><span lang="id">Kata-kata yang mendesak</span><span lang="en">Pressure words</span></b><small><span lang="id">"Diblokir", "1x24 jam", "ditutup permanen": pola khas penipuan.</span><span lang="en">"Blocked", "within 24 hours", "permanent closure": classic scam patterns.</span></small></div></li>
+            <li class="prem" style="--i:3"><span class="ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 3v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V5z"/></svg></span>
+              <div><b><span lang="id">Karantina otomatis</span><span lang="en">Automatic quarantine</span><span class="badge-p">Premium</span></b><small><span lang="id">Versi gratis memberi peringatan; Premium langsung memindahkannya keluar dari kotak masuk.</span><span lang="en">The free version warns you; Premium moves it out of your inbox right away.</span></small></div></li>
+          </ul>
+        </div>
+        <p class="stage-cap"><span lang="id">Juga dikenali: tautan pemendek, tautan ke file APK, dan alamat berupa angka IP.</span><span lang="en">Also caught: link shorteners, links to APK files, and bare IP addresses.</span></p>
+        <button class="replay" type="button" data-replay><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><span lang="id">Putar ulang</span><span lang="en">Replay</span></button>
+      </div>
+      <ul class="points sms" style="max-width:46rem;margin:2.5rem auto 0">
+        <li class="reveal"><span><b><span lang="id">Aplikasi SMS lengkap.</span><span lang="en">A complete SMS app.</span></b>
+          <span lang="id">Kirim dan terima SMS, gambar (MMS), dan dual SIM, dengan ikon sendiri di layar utama.</span><span lang="en">Send and receive texts, pictures (MMS) and dual SIM, with its own home screen icon.</span></span></li>
+        <li class="reveal" style="--i:1"><span><b><span lang="id">Pesan Anda tetap milik Anda.</span><span lang="en">Your messages stay yours.</span></b>
+          <span lang="id">SMS tersimpan di penyimpanan SMS Android; kembali ke aplikasi Pesan bawaan kapan saja tanpa kehilangan pesan.</span><span lang="en">Texts stay in Android's SMS storage; switch back to your built-in Messages app anytime without losing anything.</span></span></li>
+      </ul>
+    </div>
+  </section>
 
-  <section id="privasi">
-    <h2><span lang="id">Privasi</span><span lang="en">Privacy</span></h2>
-    <p class="sub">
-      <span lang="id">Offline first: log panggilan, isi SMS, dan akses kontak tetap di HP Anda, dan keputusan blokir tidak pernah menunggu server. Internet hanya dipakai untuk akun (masuk dengan kode email) dan status Premium, cadangan aturan ke akun (hanya nomor, jenis, dan aksi aturan; tanpa catatan atau nama kontak), serta laporan error aplikasi (tanpa isi SMS, nomor telepon, atau kontak). Tanpa akun, semua perlindungan offline tetap berjalan.</span>
-      <span lang="en">Offline first: call log, SMS content and contacts access stay on your phone, and blocking decisions never wait for a server. The internet is only used for your account (sign in with an email code) and Premium status, backing up your rules to your account (only each rule's number, type and action; no notes or contact names), and app error reports (without SMS content, phone numbers or contacts). Without an account, all offline protection keeps working.</span>
-    </p>
+  <!-- Skenario 4: otomatis -->
+  <section class="block">
+    <div class="wrap split flip">
+      <div class="text">
+        <span class="eyebrow reveal"><span lang="id">Otomatis</span><span lang="en">Automatic</span></span>
+        <h2 class="reveal" style="--i:1">
+          <span lang="id">Zenoir mengenali pola spam untuk Anda</span>
+          <span lang="en">Zenoir spots spam patterns for you</span>
+        </h2>
+        <p class="lede reveal" style="--i:2">
+          <span lang="id">Nomor asing yang menelepon berulang, atau sekelompok nomor berawalan sama, langsung dikenali. Pilih mode sarankan (Anda yang menyetujui) atau otomatis; aturan otomatis selalu bisa dibatalkan.</span>
+          <span lang="en">Unknown numbers that keep calling, or a cluster of numbers sharing a prefix, are picked up right away. Choose suggest mode (you approve) or automatic; automatic rules can always be undone.</span>
+        </p>
+      </div>
+      <div class="stage auto-stage" data-stage role="img" aria-label="Lima panggilan dari nomor berawalan 021 5000 memunculkan saran untuk memblokir prefix itu / Five calls from numbers starting with 021 5000 trigger a suggestion to block that prefix">
+        <div class="calls" aria-hidden="true">
+          <div class="row" style="--i:0"><div class="av">?</div><div class="tx"><b class="num">021 5000 1234</b><small><span lang="id">Senin</span><span lang="en">Monday</span></small></div></div>
+          <div class="row" style="--i:1"><div class="av">?</div><div class="tx"><b class="num">021 5000 8890</b><small><span lang="id">Selasa</span><span lang="en">Tuesday</span></small></div></div>
+          <div class="row" style="--i:2"><div class="av">?</div><div class="tx"><b class="num">021 5000 2231</b><small><span lang="id">Rabu</span><span lang="en">Wednesday</span></small></div></div>
+          <div class="row" style="--i:3"><div class="av">?</div><div class="tx"><b class="num">021 5000 7712</b><small><span lang="id">Kamis</span><span lang="en">Thursday</span></small></div></div>
+          <div class="row" style="--i:4"><div class="av">?</div><div class="tx"><b class="num">021 5000 4408</b><small><span lang="id">Jumat</span><span lang="en">Friday</span></small></div></div>
+        </div>
+        <div aria-hidden="true">
+          <div class="suggest">
+            <div class="top"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.4 6.9H22l-6 4.6 2.3 7.1L12 16.3l-6.3 4.3L8 13.5 2 8.9h7.6z"/></svg><span lang="id">Pola spam terdeteksi</span><span lang="en">Spam pattern found</span></div>
+            <p><span lang="id"><b>5 nomor</b> berawalan <b class="num">021 5000</b> menelepon minggu ini. Blokir prefix ini?</span><span lang="en"><b>5 numbers</b> starting with <b class="num">021 5000</b> called this week. Block this prefix?</span></p>
+            <div class="acts"><span class="yes"><span lang="id">Blokir</span><span lang="en">Block</span></span><span class="no"><span lang="id">Abaikan</span><span lang="en">Ignore</span></span></div>
+          </div>
+          <div class="done"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span lang="id">Aturan dibuat, bisa dibatalkan dari daftar aturan</span><span lang="en">Rule created, undo it anytime from your rules</span></div>
+        </div>
+        <button class="replay" type="button" data-replay><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><span lang="id">Putar ulang</span><span lang="en">Replay</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fitur lain -->
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="reveal" style="font-size:clamp(1.5rem,3vw,2rem)"><span lang="id">Dan yang lainnya</span><span lang="en">And the rest</span></h2>
+      <div class="grid">
+        <div class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg></div>
+          <h3><span lang="id">Blokir dari kontak</span><span lang="en">Block from contacts</span></h3>
+          <p><span lang="id">Pilih kontak untuk memblokir semua nomornya sekaligus. Sync kontak menambahkan nomor barunya nanti.</span><span lang="en">Pick a contact to block all of their numbers at once. Sync contacts adds their new numbers later.</span></p>
+        </div>
+        <div class="card reveal" style="--i:1">
+          <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20h4V10H4zm6 0h4V4h-4zm6 0h4v-7h-4z"/></svg></div>
+          <h3><span lang="id">Log &amp; statistik</span><span lang="en">Log &amp; statistics</span></h3>
+          <p><span lang="id">Setiap keputusan tercatat beserta alasannya. Blokir prefix langsung dari log, dan pantau 7 hari terakhir.</span><span lang="en">Every decision is logged with its reason. Block a prefix straight from the log and track the last 7 days.</span></p>
+        </div>
+        <div class="card reveal" style="--i:2">
+          <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z"/></svg></div>
+          <h3><span lang="id">Cadangan aturan</span><span lang="en">Rule backup</span></h3>
+          <p><span lang="id">Masuk dengan email, dan aturan ikut pindah ke HP baru. Bisa juga lewat file CSV, dengan pratinjau sebelum disimpan.</span><span lang="en">Sign in with email and your rules follow you to a new phone. A CSV file works too, with a preview before saving.</span></p>
+        </div>
+        <div class="card reveal" style="--i:3">
+          <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 15-5-5 1.4-1.4 3.6 3.6 7.6-7.6L19.6 8z"/></svg></div>
+          <h3><span lang="id">Teruji di HyperOS</span><span lang="en">Tested on HyperOS</span></h3>
+          <p><span lang="id">Panduan penyiapan di aplikasi memastikan penyaringan tetap jalan setelah HP Xiaomi dimulai ulang.</span><span lang="en">An in-app setup guide keeps screening running after a Xiaomi phone restarts.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Premium -->
+  <section class="block" id="premium" style="padding-top:0">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow reveal">Premium</span>
+        <h2 class="reveal" style="--i:1"><span lang="id">Perlindungan dasar gratis. Premium untuk HP yang benar-benar tenang.</span><span lang="en">Core protection is free. Premium makes your phone truly quiet.</span></h2>
+        <p class="lede reveal" style="--i:2"><span lang="id">Tanpa akun pun semua perlindungan offline berjalan. Akun gratis menambah cadangan aturan.</span><span lang="en">Every offline protection works without an account. A free account adds rule backup.</span></p>
+      </div>
+      <div class="plans">
+        <div class="compare-wrap reveal">
+          <table class="compare">
+            <thead><tr><th scope="col"><span lang="id">Fitur</span><span lang="en">Feature</span></th><th scope="col"><span lang="id">Tamu</span><span lang="en">Guest</span></th><th scope="col">Basic</th><th scope="col" class="p">Premium</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><span lang="id">Blokir prefix, nomor, dan non-kontak</span><span lang="en">Block prefixes, numbers and non-contacts</span></th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row"><span lang="id">Deteksi spam otomatis</span><span lang="en">Automatic spam detection</span></th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row"><span lang="id">Peringatan SMS penipuan</span><span lang="en">Scam text warnings</span></th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row"><span lang="id">Log, statistik, ekspor/impor CSV</span><span lang="en">Log, statistics, CSV export/import</span></th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row"><span lang="id">Cadangan aturan ke akun</span><span lang="en">Rule backup to your account</span></th><td class="n">–</td><td class="y">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row"><span lang="id">Super Silent: tanpa notifikasi dan jejak</span><span lang="en">Super Silent: no notification, no trace</span></th><td class="n">–</td><td class="n">–</td><td class="y">✓</td></tr>
+              <tr><th scope="row"><span lang="id">Karantina SMS penipuan</span><span lang="en">Scam text quarantine</span></th><td class="n">–</td><td class="n">–</td><td class="y">✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="price reveal" style="--i:1">
+          <span class="name">Premium Solo</span>
+          <div class="amt num">Rp19.990 <small><span lang="id">/bulan</span><span lang="en">/month</span></small></div>
+          <div class="alt num"><span lang="id">atau Rp199.900/tahun</span><span lang="en">or Rp199,900/year</span></div>
+          <ul>
+            <li><span lang="id">Super Silent untuk panggilan yang ditolak</span><span lang="en">Super Silent for rejected calls</span></li>
+            <li><span lang="id">Karantina otomatis SMS penipuan</span><span lang="en">Automatic scam text quarantine</span></li>
+            <li><span lang="id">Satu akun untuk hingga 2 HP</span><span lang="en">One account for up to 2 phones</span></li>
+          </ul>
+          <p class="fine"><span lang="id">Dibayar lewat Google Play, batalkan kapan saja. Harga yang berlaku ditampilkan di aplikasi sebelum membeli.</span><span lang="en">Billed through Google Play, cancel anytime. The current price is shown in the app before you buy.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Privasi -->
+  <section class="block" id="privasi" style="padding-top:0">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow sms reveal"><span lang="id">Privasi</span><span lang="en">Privacy</span></span>
+        <h2 class="reveal" style="--i:1"><span lang="id">Yang terjadi di HP, tetap di HP</span><span lang="en">What happens on your phone stays there</span></h2>
+      </div>
+      <div class="priv">
+        <div class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10z"/></svg></div>
+          <h3><span lang="id">Diputuskan di HP</span><span lang="en">Decided on the phone</span></h3>
+          <p><span lang="id">Blokir panggilan dan pemeriksaan SMS tidak pernah menunggu server. Isi SMS, log panggilan, dan kontak tidak dikirim ke mana pun.</span><span lang="en">Call blocking and text checks never wait for a server. Message contents, call log and contacts are never sent anywhere.</span></p>
+        </div>
+        <div class="card reveal" style="--i:1">
+          <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 10A7.5 7.5 0 0 0 5.4 8 6 6 0 0 0 6 20h13a5 5 0 0 0 .4-10z"/></svg></div>
+          <h3><span lang="id">Internet seperlunya</span><span lang="en">Internet only when needed</span></h3>
+          <p><span lang="id">Hanya untuk akun dan Premium, cadangan aturan (nomor, jenis, dan aksi aturan saja), serta laporan error tanpa isi SMS atau nomor.</span><span lang="en">Only for your account and Premium, rule backup (each rule's number, type and action only), and error reports without message contents or numbers.</span></p>
+        </div>
+        <div class="card reveal" style="--i:2">
+          <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5zm4.2 13.8-1.4 1.4L12 14.4l-2.8 2.8-1.4-1.4 2.8-2.8-2.8-2.8 1.4-1.4 2.8 2.8 2.8-2.8 1.4 1.4-2.8 2.8z"/></svg></div>
+          <h3><span lang="id">Tanpa iklan &amp; pelacak</span><span lang="en">No ads, no trackers</span></h3>
+          <p><span lang="id">Tidak ada iklan di aplikasi, dan situs ini pun tanpa cookie, analitik, atau font dari pihak ketiga.</span><span lang="en">No ads in the app, and this site has no cookies, analytics or third-party fonts either.</span></p>
+        </div>
+      </div>
+      <p class="center" style="margin-top:1.5rem"><a lang="id" href="privasi/">Baca kebijakan privasi lengkap</a><a lang="en" href="privacy/">Read the full privacy policy</a></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow reveal">FAQ</span>
+        <h2 class="reveal" style="--i:1"><span lang="id">Yang sering ditanyakan</span><span lang="en">Common questions</span></h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary><span lang="id">Apakah isi SMS saya dikirim ke server?</span><span lang="en">Are my messages sent to a server?</span></summary>
+          <p><span lang="id">Tidak. Pemeriksaan penipuan berjalan sepenuhnya di HP. Isi SMS, log panggilan, dan kontak tidak pernah dikirim.</span><span lang="en">No. Scam checks run entirely on your phone. Message contents, call log and contacts are never sent.</span></p>
+        </details>
+        <details>
+          <summary><span lang="id">Apakah harus membuat akun?</span><span lang="en">Do I need an account?</span></summary>
+          <p><span lang="id">Tidak. Tanpa akun semua perlindungan offline tetap berjalan. Akun (cukup kode dari email) dipakai untuk cadangan aturan dan Premium.</span><span lang="en">No. Every offline protection works without one. An account (just a code from your email) is used for rule backup and Premium.</span></p>
+        </details>
+        <details>
+          <summary><span lang="id">Kenapa <span class="nw">Z-Message</span> harus jadi aplikasi SMS default?</span><span lang="en">Why does <span class="nw">Z-Message</span> need to be the default SMS app?</span></summary>
+          <p><span lang="id">Android hanya mengizinkan aplikasi SMS default menerima SMS lebih dulu dan memindahkannya ke Karantina. Pesan tetap tersimpan di penyimpanan SMS Android, jadi Anda bisa kembali ke aplikasi Pesan bawaan kapan saja. Zenoir Guard tetap bisa dipakai tanpa <span class="nw">Z-Message</span>.</span><span lang="en">Android only lets the default SMS app receive texts first and move them to Quarantine. Messages stay in Android's SMS storage, so you can switch back to your built-in Messages app anytime. Zenoir Guard works without <span class="nw">Z-Message</span> too.</span></p>
+        </details>
+        <details>
+          <summary><span lang="id">Bagaimana kalau panggilan penting ikut terblokir?</span><span lang="en">What if an important call gets blocked?</span></summary>
+          <p><span lang="id">Nomor di kontak dan whitelist tidak pernah terkena aturan prefix. Setiap keputusan tercatat di Log beserta alasannya, dan aturannya bisa diubah langsung dari sana.</span><span lang="en">Numbers in your contacts and whitelist are never caught by prefix rules. Every decision is in the Log with its reason, and you can change the rule right from there.</span></p>
+        </details>
+        <details>
+          <summary><span lang="id">Apakah jalan di HP Xiaomi?</span><span lang="en">Does it work on Xiaomi phones?</span></summary>
+          <p><span lang="id">Ya, Zenoir Guard diuji di HyperOS. Ikuti panduan penyiapan di Beranda aplikasi (Autostart dan penghemat baterai) agar penyaringan tetap jalan setelah HP dimulai ulang.</span><span lang="en">Yes, Zenoir Guard is tested on HyperOS. Follow the setup guide on the app's Home screen (Autostart and battery saver) so screening keeps running after a restart.</span></p>
+        </details>
+        <details>
+          <summary><span lang="id">Bisa dipakai di HP lain?</span><span lang="en">Can I use it on another phone?</span></summary>
+          <p><span lang="id">Bisa. Masuk dengan akun yang sama, dan aturan Anda ikut dipulihkan. Premium berlaku untuk hingga 2 HP per akun.</span><span lang="en">Yes. Sign in with the same account and your rules come back. Premium covers up to 2 phones per account.</span></p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ikut uji coba -->
+  <section class="block" id="uji" style="padding-top:0">
+    <div class="wrap">
+      <div class="join">
+        <span class="eyebrow"><span lang="id">Ikut uji coba</span><span lang="en">Join the beta</span></span>
+        <h2><span lang="id">Bantu kami menyiapkan rilis di Google Play</span><span lang="en">Help us get ready for Google Play</span></h2>
+        <p class="lede"><span lang="id">Zenoir Guard sedang dalam pengujian tertutup di Google Play. Penguji memasang dari Play Store seperti biasa dan mendapat pembaruan otomatis.</span><span lang="en">Zenoir Guard is in closed testing on Google Play. Testers install it from the Play Store as usual and get updates automatically.</span></p>
+        <ol class="steps">
+          <li><b><span lang="id">Gabung grup penguji</span><span lang="en">Join the tester group</span></b><span><span lang="id">Masuk dengan akun Google yang sama dengan di HP Anda.</span><span lang="en">Use the same Google account as on your phone.</span></span></li>
+          <li><b><span lang="id">Aktifkan uji coba</span><span lang="en">Opt in</span></b><span><span lang="id">Buka tautan uji coba Google Play, lalu ketuk "Jadi penguji".</span><span lang="en">Open the Google Play testing link and tap "Become a tester".</span></span></li>
+          <li><b><span lang="id">Pasang dan pakai 14 hari</span><span lang="en">Install and use it for 14 days</span></b><span><span lang="id">Pakai seperti biasa dan kirim masukan dari menu Pengaturan aplikasi.</span><span lang="en">Use it as usual and send feedback from the app's Settings.</span></span></li>
+        </ol>
+        <div class="cta" style="justify-content:flex-start">
+          <!-- TODO: isi tautan Google Group dan opt-in Play setelah jalur pengujian tertutup dibuat. -->
+          <a class="btn btn-primary" href="#uji" data-todo="google-group"><span lang="id">Gabung grup penguji</span><span lang="en">Join the tester group</span></a>
+          <a class="btn btn-ghost" href="#uji" data-todo="play-optin"><span lang="id">Tautan uji coba Play</span><span lang="en">Play testing link</span></a>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    Zenoir Guard by Fate Studio · <a href="https://github.com/fatestudio-id/zenoir/releases">Releases</a>
-    · <a lang="id" href="privasi/">Kebijakan privasi</a><a lang="en" href="privacy/">Privacy policy</a>
-    · <a lang="id" href="hapus-akun/">Hapus akun</a><a lang="en" href="delete-account/">Delete account</a>
-    · <a lang="id" href="ketentuan/">Ketentuan layanan</a><a lang="en" href="terms/">Terms of service</a>
-    · <span lang="id">Ilustrasi layar di atas bukan tangkapan layar asli; nomor di dalamnya fiktif.</span><span lang="en">The screen above is an illustration; the numbers in it are fictional.</span>
+    <span>Zenoir Guard by Fate Studio</span>
+    <a lang="id" href="privasi/">Kebijakan privasi</a><a lang="en" href="privacy/">Privacy policy</a>
+    <a lang="id" href="ketentuan/">Ketentuan layanan</a><a lang="en" href="terms/">Terms of service</a>
+    <a lang="id" href="hapus-akun/">Hapus akun</a><a lang="en" href="delete-account/">Delete account</a>
+    <span class="fine"><span lang="id">Layar di halaman ini adalah ilustrasi, bukan tangkapan layar; nomor, nama, dan "Bank Contoh" di dalamnya fiktif.</span><span lang="en">The screens on this page are illustrations, not screenshots; the numbers, names and "Bank Contoh" in them are fictional.</span></span>
   </div>
 </footer>
 
-<dialog class="soon" id="soon" aria-labelledby="soon-title">
-  <h3 id="soon-title"><span lang="id">Segera hadir di Google Play</span><span lang="en">Coming soon to Google Play</span></h3>
-  <p><span lang="id">Zenoir Guard sedang dalam pengujian internal dan belum bisa diunduh umum. Pantau halaman ini untuk kabar rilisnya.</span>
-    <span lang="en">Zenoir Guard is in internal testing and not yet available to the public. Check back here for the release.</span></p>
-  <form method="dialog"><button><span lang="id">Mengerti</span><span lang="en">Got it</span></button></form>
-</dialog>
-
 <script>
   (function () {
-    // Tombol "Dapatkan aplikasi" menuju Google Play; selama belum rilis, tampilkan info segera hadir.
-    var dlg = document.getElementById('soon');
-    document.querySelectorAll('[data-soon]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        if (!dlg || typeof dlg.showModal !== 'function') return;
-        e.preventDefault();
-        dlg.showModal();
-      });
-    });
-  })();
-  (function () {
+    // Bahasa: tersimpan di localStorage, bawaan dari bahasa browser.
     var root = document.documentElement;
     var buttons = document.querySelectorAll('[data-set-lang]');
     function set(lang) {
@@ -343,21 +875,34 @@
     set(saved || ((navigator.language || 'id').toLowerCase().indexOf('id') === 0 ? 'id' : 'en'));
   })();
   (function () {
-    // Tema contoh tampilan: hanya mockup HP dan header, tema web tetap mengikuti sistem.
-    var root = document.documentElement;
-    var icon = document.getElementById('brand-icon');
-    var buttons = document.querySelectorAll('[data-set-demo]');
-    function set(mode) {
-      root.setAttribute('data-demo', mode);
-      icon.setAttribute('src', mode === 'light' ? 'glyph-black.svg' : 'icon.svg');
-      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setDemo === mode)); });
-      try { localStorage.setItem('zenoir-demo', mode); } catch (e) {}
+    // Animasi (DESIGN.md §4): panggung diputar sekali saat terlihat; teks muncul saat di-scroll.
+    var reveals = document.querySelectorAll('.reveal');
+    var stages = document.querySelectorAll('[data-stage]');
+    if (!('IntersectionObserver' in window)) {
+      reveals.forEach(function (el) { el.classList.add('in'); });
+      stages.forEach(function (el) { el.classList.add('play'); });
+      return;
     }
-    buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.setDemo); }); });
-    var saved = null;
-    try { saved = localStorage.getItem('zenoir-demo'); } catch (e) {}
-    var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    set(saved === 'light' || saved === 'dark' ? saved : (sysDark ? 'dark' : 'light'));
+    var revealIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); revealIo.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    reveals.forEach(function (el) { revealIo.observe(el); });
+    var stageIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('play'); stageIo.unobserve(e.target); }
+      });
+    }, { threshold: 0.35 });
+    stages.forEach(function (el) { stageIo.observe(el); });
+    document.querySelectorAll('[data-replay]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var stage = b.closest('[data-stage]');
+        stage.classList.remove('play');
+        void stage.offsetWidth; // mulai ulang animasi CSS
+        stage.classList.add('play');
+      });
+    });
   })();
 </script>
 </body>
