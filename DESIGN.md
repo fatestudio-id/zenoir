@@ -80,7 +80,8 @@ Urutan tetap; tiap bagian: eyebrow → H2 → satu kalimat → ilustrasi.
    dan Family 8.
 9. **Privasi**: tiga poin pendek.
 10. **FAQ**: `<details>` asli.
-11. **Ikut uji coba**: langkah bergabung ke pengujian tertutup (Google Group → opt-in Play → pakai 14 hari).
+11. **Ikut uji coba** (DISEMBUNYIKAN sejak 2026-12-17 dengan atribut `hidden` di `#uji` dan tombol hero, sampai tautan
+    pendaftaran penguji siap; hapus kedua atribut untuk menampilkannya): langkah bergabung ke pengujian tertutup (Google Group → opt-in Play → pakai 14 hari).
     Setelah rilis produksi diganti tombol Google Play.
 12. **Footer**: tautan hukum, catatan bahwa layar adalah ilustrasi dengan nomor dan bank fiktif.
 

@@ -33,6 +33,7 @@
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: .3rem; }
   .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
   .num { font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
   .nw { white-space: nowrap; }
 
   /* Header */
@@ -453,7 +454,8 @@
       <span lang="en">Zenoir Guard rejects spam calls before your phone rings. <span class="nw">Z-Message</span> warns you about scam texts pretending to be your bank. Every decision happens on your phone.</span>
     </p>
     <div class="cta">
-      <a class="btn btn-primary" href="#uji">
+      <!-- Disembunyikan sampai tautan pendaftaran penguji siap (hapus atribut hidden di sini dan di #uji). -->
+      <a class="btn btn-primary" href="#uji" hidden>
         <span lang="id">Ikut uji coba</span><span lang="en">Join the beta</span>
       </a>
       <a class="btn btn-ghost" href="#fitur">
@@ -832,7 +834,7 @@
   </section>
 
   <!-- Ikut uji coba -->
-  <section class="block" id="uji" style="padding-top:0">
+  <section class="block" id="uji" style="padding-top:0" hidden>
     <div class="wrap">
       <div class="join">
         <span class="eyebrow"><span lang="id">Ikut uji coba</span><span lang="en">Join the beta</span></span>
